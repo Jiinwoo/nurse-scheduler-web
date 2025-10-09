@@ -605,12 +605,12 @@ function ScheduleDetailPage() {
                                                         <Text
                                                             key={idx}
                                                             fontSize="xs"
-                                                            color={`${shiftColors[assignment.shift_type]}.600`}
+                                                            color={`${shiftColors[assignment.shift_type as ShiftType]}.600`}
                                                             textDecoration={hasRequest ? "underline" : undefined}
                                                             textDecorationColor={hasRequest ? "orange.400" : undefined}
                                                             textDecorationThickness={hasRequest ? "2px" : undefined}
                                                         >
-                                                            {nurse?.name || '알 수 없음'} ({shiftLabels[assignment.shift_type]})
+                                                            {nurse?.name || '알 수 없음'} ({shiftLabels[assignment.shift_type as ShiftType]})
                                                         </Text>
                                                     )
                                                 })}

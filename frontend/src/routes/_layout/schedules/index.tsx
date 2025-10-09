@@ -249,7 +249,7 @@ function SchedulesPage() {
                                                         variant="ghost"
                                                         asChild
                                                     >
-                                                        <Link to="/schedules_/$scheduleId" params={{ scheduleId: schedule.id }}>
+                                                        <Link to="/schedules/$scheduleId" params={{ scheduleId: schedule.id }}>
                                                             <FiEye />
                                                         </Link>
                                                     </Button>
