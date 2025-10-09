@@ -55,6 +55,90 @@ export const Body_login_login_access_tokenSchema = {
     title: 'Body_login-login_access_token'
 } as const;
 
+export const Body_nurses_import_nursesSchema = {
+    properties: {
+        file: {
+            type: 'string',
+            format: 'binary',
+            title: 'File'
+        }
+    },
+    type: 'object',
+    required: ['file'],
+    title: 'Body_nurses-import_nurses'
+} as const;
+
+export const Body_previous_shifts_upload_previous_shifts_csvSchema = {
+    properties: {
+        file: {
+            type: 'string',
+            format: 'binary',
+            title: 'File'
+        }
+    },
+    type: 'object',
+    required: ['file'],
+    title: 'Body_previous-shifts-upload_previous_shifts_csv'
+} as const;
+
+export const Body_shift_requests_upload_shift_requests_csvSchema = {
+    properties: {
+        file: {
+            type: 'string',
+            format: 'binary',
+            title: 'File'
+        }
+    },
+    type: 'object',
+    required: ['file'],
+    title: 'Body_shift-requests-upload_shift_requests_csv'
+} as const;
+
+export const BulkNurseCreateSchema = {
+    properties: {
+        nurses: {
+            items: {
+                '$ref': '#/components/schemas/NurseCreate'
+            },
+            type: 'array',
+            title: 'Nurses'
+        }
+    },
+    type: 'object',
+    required: ['nurses'],
+    title: 'BulkNurseCreate'
+} as const;
+
+export const BulkPreviousShiftCreateSchema = {
+    properties: {
+        shifts: {
+            items: {
+                '$ref': '#/components/schemas/PreviousShiftCreate'
+            },
+            type: 'array',
+            title: 'Shifts'
+        }
+    },
+    type: 'object',
+    required: ['shifts'],
+    title: 'BulkPreviousShiftCreate'
+} as const;
+
+export const BulkShiftRequestCreateSchema = {
+    properties: {
+        requests: {
+            items: {
+                '$ref': '#/components/schemas/ShiftRequestCreate'
+            },
+            type: 'array',
+            title: 'Requests'
+        }
+    },
+    type: 'object',
+    required: ['requests'],
+    title: 'BulkShiftRequestCreate'
+} as const;
+
 export const HTTPValidationErrorSchema = {
     properties: {
         detail: {
@@ -212,6 +296,263 @@ export const NewPasswordSchema = {
     title: 'NewPassword'
 } as const;
 
+export const NurseCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        experience: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Experience'
+        },
+        team: {
+            type: 'string',
+            maxLength: 50,
+            title: 'Team'
+        },
+        night_possible: {
+            type: 'boolean',
+            title: 'Night Possible',
+            default: true
+        },
+        role: {
+            '$ref': '#/components/schemas/RoleType'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active',
+            default: true
+        }
+    },
+    type: 'object',
+    required: ['name', 'experience', 'team', 'role'],
+    title: 'NurseCreate'
+} as const;
+
+export const NursePublicSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        experience: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Experience'
+        },
+        team: {
+            type: 'string',
+            maxLength: 50,
+            title: 'Team'
+        },
+        night_possible: {
+            type: 'boolean',
+            title: 'Night Possible',
+            default: true
+        },
+        role: {
+            '$ref': '#/components/schemas/RoleType'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active',
+            default: true
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date',
+            title: 'Created At'
+        },
+        updated_at: {
+            type: 'string',
+            format: 'date',
+            title: 'Updated At'
+        }
+    },
+    type: 'object',
+    required: ['name', 'experience', 'team', 'role', 'id', 'created_at', 'updated_at'],
+    title: 'NursePublic'
+} as const;
+
+export const NurseUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        experience: {
+            anyOf: [
+                {
+                    type: 'integer',
+                    minimum: 0
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Experience'
+        },
+        team: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 50
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Team'
+        },
+        night_possible: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Night Possible'
+        },
+        role: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/RoleType'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        is_active: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Active'
+        }
+    },
+    type: 'object',
+    title: 'NurseUpdate'
+} as const;
+
+export const NursesPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/NursePublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'NursesPublic'
+} as const;
+
+export const PreviousShiftCreateSchema = {
+    properties: {
+        nurse_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Nurse Id'
+        },
+        shift_date: {
+            type: 'string',
+            format: 'date',
+            title: 'Shift Date'
+        },
+        shift_type: {
+            '$ref': '#/components/schemas/ShiftType'
+        },
+        month_year: {
+            type: 'string',
+            maxLength: 7,
+            title: 'Month Year'
+        }
+    },
+    type: 'object',
+    required: ['nurse_id', 'shift_date', 'shift_type', 'month_year'],
+    title: 'PreviousShiftCreate'
+} as const;
+
+export const PreviousShiftPublicSchema = {
+    properties: {
+        nurse_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Nurse Id'
+        },
+        shift_date: {
+            type: 'string',
+            format: 'date',
+            title: 'Shift Date'
+        },
+        shift_type: {
+            '$ref': '#/components/schemas/ShiftType'
+        },
+        month_year: {
+            type: 'string',
+            maxLength: 7,
+            title: 'Month Year'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        }
+    },
+    type: 'object',
+    required: ['nurse_id', 'shift_date', 'shift_type', 'month_year', 'id'],
+    title: 'PreviousShiftPublic'
+} as const;
+
+export const PreviousShiftsPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/PreviousShiftPublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'PreviousShiftsPublic'
+} as const;
+
 export const PrivateUserCreateSchema = {
     properties: {
         email: {
@@ -235,6 +576,335 @@ export const PrivateUserCreateSchema = {
     type: 'object',
     required: ['email', 'password', 'full_name'],
     title: 'PrivateUserCreate'
+} as const;
+
+export const RoleTypeSchema = {
+    type: 'string',
+    enum: ['charge', 'acting', 'training_charge'],
+    title: 'RoleType'
+} as const;
+
+export const ScheduleAssignmentPublicSchema = {
+    properties: {
+        schedule_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Schedule Id'
+        },
+        nurse_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Nurse Id'
+        },
+        assignment_date: {
+            type: 'string',
+            format: 'date',
+            title: 'Assignment Date'
+        },
+        shift_type: {
+            '$ref': '#/components/schemas/ShiftType'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        }
+    },
+    type: 'object',
+    required: ['schedule_id', 'nurse_id', 'assignment_date', 'shift_type', 'id'],
+    title: 'ScheduleAssignmentPublic'
+} as const;
+
+export const ScheduleGenerateRequestSchema = {
+    properties: {
+        year: {
+            type: 'integer',
+            maximum: 2100,
+            minimum: 2020,
+            title: 'Year'
+        },
+        month: {
+            type: 'integer',
+            maximum: 12,
+            minimum: 1,
+            title: 'Month'
+        },
+        holidays: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Holidays'
+        },
+        holidays_over: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Holidays Over',
+            default: 3
+        },
+        num_solutions: {
+            type: 'integer',
+            maximum: 10,
+            minimum: 1,
+            title: 'Num Solutions',
+            default: 1
+        },
+        reduced_acting_dates: {
+            anyOf: [
+                {
+                    items: {
+                        type: 'integer'
+                    },
+                    type: 'array'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reduced Acting Dates'
+        }
+    },
+    type: 'object',
+    required: ['year', 'month', 'holidays'],
+    title: 'ScheduleGenerateRequest'
+} as const;
+
+export const SchedulePublicSchema = {
+    properties: {
+        year: {
+            type: 'integer',
+            maximum: 2100,
+            minimum: 2020,
+            title: 'Year'
+        },
+        month: {
+            type: 'integer',
+            maximum: 12,
+            minimum: 1,
+            title: 'Month'
+        },
+        holidays: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Holidays'
+        },
+        holidays_over: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Holidays Over',
+            default: 3
+        },
+        status: {
+            '$ref': '#/components/schemas/ScheduleStatus',
+            default: 'draft'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date',
+            title: 'Created At'
+        },
+        created_by: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created By'
+        }
+    },
+    type: 'object',
+    required: ['year', 'month', 'holidays', 'id', 'created_at', 'created_by'],
+    title: 'SchedulePublic'
+} as const;
+
+export const ScheduleStatusSchema = {
+    type: 'string',
+    enum: ['draft', 'approved', 'published'],
+    title: 'ScheduleStatus'
+} as const;
+
+export const ScheduleUpdateSchema = {
+    properties: {
+        status: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/ScheduleStatus'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        }
+    },
+    type: 'object',
+    title: 'ScheduleUpdate'
+} as const;
+
+export const ScheduleWithAssignmentsSchema = {
+    properties: {
+        year: {
+            type: 'integer',
+            maximum: 2100,
+            minimum: 2020,
+            title: 'Year'
+        },
+        month: {
+            type: 'integer',
+            maximum: 12,
+            minimum: 1,
+            title: 'Month'
+        },
+        holidays: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Holidays'
+        },
+        holidays_over: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Holidays Over',
+            default: 3
+        },
+        status: {
+            '$ref': '#/components/schemas/ScheduleStatus',
+            default: 'draft'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date',
+            title: 'Created At'
+        },
+        created_by: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created By'
+        },
+        assignments: {
+            items: {
+                '$ref': '#/components/schemas/ScheduleAssignmentPublic'
+            },
+            type: 'array',
+            title: 'Assignments'
+        }
+    },
+    type: 'object',
+    required: ['year', 'month', 'holidays', 'id', 'created_at', 'created_by', 'assignments'],
+    title: 'ScheduleWithAssignments'
+} as const;
+
+export const SchedulesPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/SchedulePublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'SchedulesPublic'
+} as const;
+
+export const ShiftRequestCreateSchema = {
+    properties: {
+        nurse_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Nurse Id'
+        },
+        request_date: {
+            type: 'string',
+            format: 'date',
+            title: 'Request Date'
+        },
+        shift_type: {
+            '$ref': '#/components/schemas/ShiftType'
+        }
+    },
+    type: 'object',
+    required: ['nurse_id', 'request_date', 'shift_type'],
+    title: 'ShiftRequestCreate'
+} as const;
+
+export const ShiftRequestPublicSchema = {
+    properties: {
+        nurse_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Nurse Id'
+        },
+        request_date: {
+            type: 'string',
+            format: 'date',
+            title: 'Request Date'
+        },
+        shift_type: {
+            '$ref': '#/components/schemas/ShiftType'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['nurse_id', 'request_date', 'shift_type', 'id', 'created_at'],
+    title: 'ShiftRequestPublic'
+} as const;
+
+export const ShiftRequestsPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/ShiftRequestPublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'ShiftRequestsPublic'
+} as const;
+
+export const ShiftTypeSchema = {
+    type: 'string',
+    enum: ['D', 'E', 'N', 'O'],
+    title: 'ShiftType'
 } as const;
 
 export const TokenSchema = {

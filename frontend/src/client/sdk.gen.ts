@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, NursesCreateNurseData, NursesCreateNurseResponse, NursesReadNursesData, NursesReadNursesResponse, NursesReadNurseData, NursesReadNurseResponse, NursesUpdateNurseData, NursesUpdateNurseResponse, NursesDeleteNurseData, NursesDeleteNurseResponse, NursesImportNursesData, NursesImportNursesResponse, NursesBulkCreateNursesData, NursesBulkCreateNursesResponse, PreviousShiftsReadPreviousShiftsData, PreviousShiftsReadPreviousShiftsResponse, PreviousShiftsImportFromScheduleData, PreviousShiftsImportFromScheduleResponse, PreviousShiftsBulkCreatePreviousShiftsData, PreviousShiftsBulkCreatePreviousShiftsResponse, PreviousShiftsReadLastDaysShiftsData, PreviousShiftsReadLastDaysShiftsResponse, PreviousShiftsDeleteMonthPreviousShiftsData, PreviousShiftsDeleteMonthPreviousShiftsResponse, PreviousShiftsUploadPreviousShiftsCsvData, PreviousShiftsUploadPreviousShiftsCsvResponse, PrivateCreateUserData, PrivateCreateUserResponse, SchedulesGenerateScheduleData, SchedulesGenerateScheduleResponse, SchedulesReadSchedulesData, SchedulesReadSchedulesResponse, SchedulesReadScheduleData, SchedulesReadScheduleResponse, SchedulesDeleteScheduleData, SchedulesDeleteScheduleResponse, SchedulesUpdateScheduleStatusData, SchedulesUpdateScheduleStatusResponse, SchedulesGetScheduleStatisticsData, SchedulesGetScheduleStatisticsResponse, SchedulesValidateConstraintsData, SchedulesValidateConstraintsResponse, SchedulesGetNurseScheduleData, SchedulesGetNurseScheduleResponse, ShiftRequestsCreateShiftRequestData, ShiftRequestsCreateShiftRequestResponse, ShiftRequestsReadShiftRequestsData, ShiftRequestsReadShiftRequestsResponse, ShiftRequestsDeleteShiftRequestData, ShiftRequestsDeleteShiftRequestResponse, ShiftRequestsBulkCreateShiftRequestsData, ShiftRequestsBulkCreateShiftRequestsResponse, ShiftRequestsDeleteMonthShiftRequestsData, ShiftRequestsDeleteMonthShiftRequestsResponse, ShiftRequestsUploadShiftRequestsCsvData, ShiftRequestsUploadShiftRequestsCsvResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class ItemsService {
     /**
@@ -213,6 +213,309 @@ export class LoginService {
     }
 }
 
+export class NursesService {
+    /**
+     * Create Nurse
+     * 간호사 등록
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns NursePublic Successful Response
+     * @throws ApiError
+     */
+    public static createNurse(data: NursesCreateNurseData): CancelablePromise<NursesCreateNurseResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/nurses/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Nurses
+     * 간호사 목록 조회
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @param data.team
+     * @param data.role
+     * @param data.nightPossible
+     * @param data.isActive
+     * @returns NursesPublic Successful Response
+     * @throws ApiError
+     */
+    public static readNurses(data: NursesReadNursesData = {}): CancelablePromise<NursesReadNursesResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/nurses/',
+            query: {
+                skip: data.skip,
+                limit: data.limit,
+                team: data.team,
+                role: data.role,
+                night_possible: data.nightPossible,
+                is_active: data.isActive
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Nurse
+     * 특정 간호사 조회
+     * @param data The data for the request.
+     * @param data.nurseId
+     * @returns NursePublic Successful Response
+     * @throws ApiError
+     */
+    public static readNurse(data: NursesReadNurseData): CancelablePromise<NursesReadNurseResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/nurses/{nurse_id}',
+            path: {
+                nurse_id: data.nurseId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Nurse
+     * 간호사 정보 수정
+     * @param data The data for the request.
+     * @param data.nurseId
+     * @param data.requestBody
+     * @returns NursePublic Successful Response
+     * @throws ApiError
+     */
+    public static updateNurse(data: NursesUpdateNurseData): CancelablePromise<NursesUpdateNurseResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/nurses/{nurse_id}',
+            path: {
+                nurse_id: data.nurseId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Nurse
+     * 간호사 삭제 (기본: soft delete)
+     * @param data The data for the request.
+     * @param data.nurseId
+     * @param data.hardDelete
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteNurse(data: NursesDeleteNurseData): CancelablePromise<NursesDeleteNurseResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/nurses/{nurse_id}',
+            path: {
+                nurse_id: data.nurseId
+            },
+            query: {
+                hard_delete: data.hardDelete
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Import Nurses
+     * CSV 파일에서 간호사 일괄 등록
+     * @param data The data for the request.
+     * @param data.formData
+     * @returns NursesPublic Successful Response
+     * @throws ApiError
+     */
+    public static importNurses(data: NursesImportNursesData): CancelablePromise<NursesImportNursesResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/nurses/import',
+            formData: data.formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Bulk Create Nurses
+     * 간호사 일괄 등록 (JSON)
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns NursesPublic Successful Response
+     * @throws ApiError
+     */
+    public static bulkCreateNurses(data: NursesBulkCreateNursesData): CancelablePromise<NursesBulkCreateNursesResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/nurses/bulk',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class PreviousShiftsService {
+    /**
+     * Read Previous Shifts
+     * 이전 근무 기록 조회
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @returns PreviousShiftsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readPreviousShifts(data: PreviousShiftsReadPreviousShiftsData): CancelablePromise<PreviousShiftsReadPreviousShiftsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/previous-shifts/',
+            query: {
+                year: data.year,
+                month: data.month
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Import From Schedule
+     * 이전 스케줄에서 근무 기록 가져오기
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @returns PreviousShiftsPublic Successful Response
+     * @throws ApiError
+     */
+    public static importFromSchedule(data: PreviousShiftsImportFromScheduleData): CancelablePromise<PreviousShiftsImportFromScheduleResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/previous-shifts/import/{schedule_id}',
+            path: {
+                schedule_id: data.scheduleId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Bulk Create Previous Shifts
+     * 이전 근무 기록 일괄 생성
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns PreviousShiftsPublic Successful Response
+     * @throws ApiError
+     */
+    public static bulkCreatePreviousShifts(data: PreviousShiftsBulkCreatePreviousShiftsData): CancelablePromise<PreviousShiftsBulkCreatePreviousShiftsResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/previous-shifts/bulk',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Last Days Shifts
+     * 현재 달 기준 이전 달의 마지막 N일 근무 기록 조회
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @param data.days
+     * @returns PreviousShiftsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readLastDaysShifts(data: PreviousShiftsReadLastDaysShiftsData): CancelablePromise<PreviousShiftsReadLastDaysShiftsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/previous-shifts/last-days',
+            query: {
+                year: data.year,
+                month: data.month,
+                days: data.days
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Month Previous Shifts
+     * 특정 월의 모든 이전 근무 기록 삭제
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteMonthPreviousShifts(data: PreviousShiftsDeleteMonthPreviousShiftsData): CancelablePromise<PreviousShiftsDeleteMonthPreviousShiftsResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/previous-shifts/month',
+            query: {
+                year: data.year,
+                month: data.month
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Upload Previous Shifts Csv
+     * CSV 파일로 이전 근무 기록 일괄 업로드
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @param data.formData
+     * @returns PreviousShiftsPublic Successful Response
+     * @throws ApiError
+     */
+    public static uploadPreviousShiftsCsv(data: PreviousShiftsUploadPreviousShiftsCsvData): CancelablePromise<PreviousShiftsUploadPreviousShiftsCsvResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/previous-shifts/upload-csv',
+            query: {
+                year: data.year,
+                month: data.month
+            },
+            formData: data.formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
 export class PrivateService {
     /**
      * Create User
@@ -228,6 +531,329 @@ export class PrivateService {
             url: '/api/v1/private/users/',
             body: data.requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class SchedulesService {
+    /**
+     * Generate Schedule
+     * 스케줄 생성
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns SchedulesPublic Successful Response
+     * @throws ApiError
+     */
+    public static generateSchedule(data: SchedulesGenerateScheduleData): CancelablePromise<SchedulesGenerateScheduleResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/schedules/generate',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Schedules
+     * 스케줄 목록 조회
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @param data.status
+     * @param data.skip
+     * @param data.limit
+     * @returns SchedulesPublic Successful Response
+     * @throws ApiError
+     */
+    public static readSchedules(data: SchedulesReadSchedulesData = {}): CancelablePromise<SchedulesReadSchedulesResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/schedules/',
+            query: {
+                year: data.year,
+                month: data.month,
+                status: data.status,
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Schedule
+     * 특정 스케줄 상세 조회 (배정 정보 포함)
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @returns ScheduleWithAssignments Successful Response
+     * @throws ApiError
+     */
+    public static readSchedule(data: SchedulesReadScheduleData): CancelablePromise<SchedulesReadScheduleResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/schedules/{schedule_id}',
+            path: {
+                schedule_id: data.scheduleId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Schedule
+     * 스케줄 삭제
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteSchedule(data: SchedulesDeleteScheduleData): CancelablePromise<SchedulesDeleteScheduleResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/schedules/{schedule_id}',
+            path: {
+                schedule_id: data.scheduleId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Schedule Status
+     * 스케줄 상태 변경 (DRAFT → APPROVED → PUBLISHED)
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @param data.requestBody
+     * @returns SchedulePublic Successful Response
+     * @throws ApiError
+     */
+    public static updateScheduleStatus(data: SchedulesUpdateScheduleStatusData): CancelablePromise<SchedulesUpdateScheduleStatusResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/schedules/{schedule_id}/status',
+            path: {
+                schedule_id: data.scheduleId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Get Schedule Statistics
+     * 스케줄 통계 정보 조회
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static getScheduleStatistics(data: SchedulesGetScheduleStatisticsData): CancelablePromise<SchedulesGetScheduleStatisticsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/schedules/{schedule_id}/statistics',
+            path: {
+                schedule_id: data.scheduleId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Validate Constraints
+     * 스케줄링 제약 조건 검증
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static validateConstraints(data: SchedulesValidateConstraintsData): CancelablePromise<SchedulesValidateConstraintsResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/schedules/validate-constraints',
+            query: {
+                year: data.year,
+                month: data.month
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Get Nurse Schedule
+     * 특정 간호사의 스케줄 조회
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @param data.nurseId
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static getNurseSchedule(data: SchedulesGetNurseScheduleData): CancelablePromise<SchedulesGetNurseScheduleResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/schedules/{schedule_id}/nurse/{nurse_id}',
+            path: {
+                schedule_id: data.scheduleId,
+                nurse_id: data.nurseId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class ShiftRequestsService {
+    /**
+     * Create Shift Request
+     * 희망 근무 요청 생성
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns ShiftRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static createShiftRequest(data: ShiftRequestsCreateShiftRequestData): CancelablePromise<ShiftRequestsCreateShiftRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/shift-requests/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Shift Requests
+     * 월별 희망 근무 요청 목록 조회
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @param data.nurseId
+     * @returns ShiftRequestsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readShiftRequests(data: ShiftRequestsReadShiftRequestsData): CancelablePromise<ShiftRequestsReadShiftRequestsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/shift-requests/',
+            query: {
+                year: data.year,
+                month: data.month,
+                nurse_id: data.nurseId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Shift Request
+     * 희망 근무 요청 삭제
+     * @param data The data for the request.
+     * @param data.requestId
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteShiftRequest(data: ShiftRequestsDeleteShiftRequestData): CancelablePromise<ShiftRequestsDeleteShiftRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/shift-requests/{request_id}',
+            path: {
+                request_id: data.requestId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Bulk Create Shift Requests
+     * 희망 근무 요청 일괄 생성
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns ShiftRequestsPublic Successful Response
+     * @throws ApiError
+     */
+    public static bulkCreateShiftRequests(data: ShiftRequestsBulkCreateShiftRequestsData): CancelablePromise<ShiftRequestsBulkCreateShiftRequestsResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/shift-requests/bulk',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Month Shift Requests
+     * 월 단위로 희망 근무 요청 삭제
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @param data.nurseId
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteMonthShiftRequests(data: ShiftRequestsDeleteMonthShiftRequestsData): CancelablePromise<ShiftRequestsDeleteMonthShiftRequestsResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/shift-requests/month/batch',
+            query: {
+                year: data.year,
+                month: data.month,
+                nurse_id: data.nurseId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Upload Shift Requests Csv
+     * CSV 파일로 희망 근무 요청 일괄 업로드
+     * @param data The data for the request.
+     * @param data.year
+     * @param data.month
+     * @param data.formData
+     * @returns ShiftRequestsPublic Successful Response
+     * @throws ApiError
+     */
+    public static uploadShiftRequestsCsv(data: ShiftRequestsUploadShiftRequestsCsvData): CancelablePromise<ShiftRequestsUploadShiftRequestsCsvResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/shift-requests/upload-csv',
+            query: {
+                year: data.year,
+                month: data.month
+            },
+            formData: data.formData,
+            mediaType: 'multipart/form-data',
             errors: {
                 422: 'Validation Error'
             }

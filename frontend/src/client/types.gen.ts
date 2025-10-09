@@ -9,6 +9,30 @@ export type Body_login_login_access_token = {
     client_secret?: (string | null);
 };
 
+export type Body_nurses_import_nurses = {
+    file: (Blob | File);
+};
+
+export type Body_previous_shifts_upload_previous_shifts_csv = {
+    file: (Blob | File);
+};
+
+export type Body_shift_requests_upload_shift_requests_csv = {
+    file: (Blob | File);
+};
+
+export type BulkNurseCreate = {
+    nurses: Array<NurseCreate>;
+};
+
+export type BulkPreviousShiftCreate = {
+    shifts: Array<PreviousShiftCreate>;
+};
+
+export type BulkShiftRequestCreate = {
+    requests: Array<ShiftRequestCreate>;
+};
+
 export type HTTPValidationError = {
     detail?: Array<ValidationError>;
 };
@@ -44,12 +68,141 @@ export type NewPassword = {
     new_password: string;
 };
 
+export type NurseCreate = {
+    name: string;
+    experience: number;
+    team: string;
+    night_possible?: boolean;
+    role: RoleType;
+    is_active?: boolean;
+};
+
+export type NursePublic = {
+    name: string;
+    experience: number;
+    team: string;
+    night_possible?: boolean;
+    role: RoleType;
+    is_active?: boolean;
+    id: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type NursesPublic = {
+    data: Array<NursePublic>;
+    count: number;
+};
+
+export type NurseUpdate = {
+    name?: (string | null);
+    experience?: (number | null);
+    team?: (string | null);
+    night_possible?: (boolean | null);
+    role?: (RoleType | null);
+    is_active?: (boolean | null);
+};
+
+export type PreviousShiftCreate = {
+    nurse_id: string;
+    shift_date: string;
+    shift_type: ShiftType;
+    month_year: string;
+};
+
+export type PreviousShiftPublic = {
+    nurse_id: string;
+    shift_date: string;
+    shift_type: ShiftType;
+    month_year: string;
+    id: string;
+};
+
+export type PreviousShiftsPublic = {
+    data: Array<PreviousShiftPublic>;
+    count: number;
+};
+
 export type PrivateUserCreate = {
     email: string;
     password: string;
     full_name: string;
     is_verified?: boolean;
 };
+
+export type RoleType = 'charge' | 'acting' | 'training_charge';
+
+export type ScheduleAssignmentPublic = {
+    schedule_id: string;
+    nurse_id: string;
+    assignment_date: string;
+    shift_type: ShiftType;
+    id: string;
+};
+
+export type ScheduleGenerateRequest = {
+    year: number;
+    month: number;
+    holidays: number;
+    holidays_over?: number;
+    num_solutions?: number;
+    reduced_acting_dates?: (Array<(number)> | null);
+};
+
+export type SchedulePublic = {
+    year: number;
+    month: number;
+    holidays: number;
+    holidays_over?: number;
+    status?: ScheduleStatus;
+    id: string;
+    created_at: string;
+    created_by: (string | null);
+};
+
+export type SchedulesPublic = {
+    data: Array<SchedulePublic>;
+    count: number;
+};
+
+export type ScheduleStatus = 'draft' | 'approved' | 'published';
+
+export type ScheduleUpdate = {
+    status?: (ScheduleStatus | null);
+};
+
+export type ScheduleWithAssignments = {
+    year: number;
+    month: number;
+    holidays: number;
+    holidays_over?: number;
+    status?: ScheduleStatus;
+    id: string;
+    created_at: string;
+    created_by: (string | null);
+    assignments: Array<ScheduleAssignmentPublic>;
+};
+
+export type ShiftRequestCreate = {
+    nurse_id: string;
+    request_date: string;
+    shift_type: ShiftType;
+};
+
+export type ShiftRequestPublic = {
+    nurse_id: string;
+    request_date: string;
+    shift_type: ShiftType;
+    id: string;
+    created_at: string;
+};
+
+export type ShiftRequestsPublic = {
+    data: Array<ShiftRequestPublic>;
+    count: number;
+};
+
+export type ShiftType = 'D' | 'E' | 'N' | 'O';
 
 export type Token = {
     access_token: string;
@@ -165,11 +318,199 @@ export type LoginRecoverPasswordHtmlContentData = {
 
 export type LoginRecoverPasswordHtmlContentResponse = (string);
 
+export type NursesCreateNurseData = {
+    requestBody: NurseCreate;
+};
+
+export type NursesCreateNurseResponse = (NursePublic);
+
+export type NursesReadNursesData = {
+    isActive?: boolean;
+    limit?: number;
+    nightPossible?: (boolean | null);
+    role?: (RoleType | null);
+    skip?: number;
+    team?: (string | null);
+};
+
+export type NursesReadNursesResponse = (NursesPublic);
+
+export type NursesReadNurseData = {
+    nurseId: string;
+};
+
+export type NursesReadNurseResponse = (NursePublic);
+
+export type NursesUpdateNurseData = {
+    nurseId: string;
+    requestBody: NurseUpdate;
+};
+
+export type NursesUpdateNurseResponse = (NursePublic);
+
+export type NursesDeleteNurseData = {
+    hardDelete?: boolean;
+    nurseId: string;
+};
+
+export type NursesDeleteNurseResponse = (Message);
+
+export type NursesImportNursesData = {
+    formData: Body_nurses_import_nurses;
+};
+
+export type NursesImportNursesResponse = (NursesPublic);
+
+export type NursesBulkCreateNursesData = {
+    requestBody: BulkNurseCreate;
+};
+
+export type NursesBulkCreateNursesResponse = (NursesPublic);
+
+export type PreviousShiftsReadPreviousShiftsData = {
+    month: number;
+    year: number;
+};
+
+export type PreviousShiftsReadPreviousShiftsResponse = (PreviousShiftsPublic);
+
+export type PreviousShiftsImportFromScheduleData = {
+    scheduleId: string;
+};
+
+export type PreviousShiftsImportFromScheduleResponse = (PreviousShiftsPublic);
+
+export type PreviousShiftsBulkCreatePreviousShiftsData = {
+    requestBody: BulkPreviousShiftCreate;
+};
+
+export type PreviousShiftsBulkCreatePreviousShiftsResponse = (PreviousShiftsPublic);
+
+export type PreviousShiftsReadLastDaysShiftsData = {
+    days?: number;
+    month: number;
+    year: number;
+};
+
+export type PreviousShiftsReadLastDaysShiftsResponse = (PreviousShiftsPublic);
+
+export type PreviousShiftsDeleteMonthPreviousShiftsData = {
+    month: number;
+    year: number;
+};
+
+export type PreviousShiftsDeleteMonthPreviousShiftsResponse = (Message);
+
+export type PreviousShiftsUploadPreviousShiftsCsvData = {
+    formData: Body_previous_shifts_upload_previous_shifts_csv;
+    month: number;
+    year: number;
+};
+
+export type PreviousShiftsUploadPreviousShiftsCsvResponse = (PreviousShiftsPublic);
+
 export type PrivateCreateUserData = {
     requestBody: PrivateUserCreate;
 };
 
 export type PrivateCreateUserResponse = (UserPublic);
+
+export type SchedulesGenerateScheduleData = {
+    requestBody: ScheduleGenerateRequest;
+};
+
+export type SchedulesGenerateScheduleResponse = (SchedulesPublic);
+
+export type SchedulesReadSchedulesData = {
+    limit?: number;
+    month?: (number | null);
+    skip?: number;
+    status?: (ScheduleStatus | null);
+    year?: (number | null);
+};
+
+export type SchedulesReadSchedulesResponse = (SchedulesPublic);
+
+export type SchedulesReadScheduleData = {
+    scheduleId: string;
+};
+
+export type SchedulesReadScheduleResponse = (ScheduleWithAssignments);
+
+export type SchedulesDeleteScheduleData = {
+    scheduleId: string;
+};
+
+export type SchedulesDeleteScheduleResponse = (Message);
+
+export type SchedulesUpdateScheduleStatusData = {
+    requestBody: ScheduleUpdate;
+    scheduleId: string;
+};
+
+export type SchedulesUpdateScheduleStatusResponse = (SchedulePublic);
+
+export type SchedulesGetScheduleStatisticsData = {
+    scheduleId: string;
+};
+
+export type SchedulesGetScheduleStatisticsResponse = (unknown);
+
+export type SchedulesValidateConstraintsData = {
+    month: number;
+    year: number;
+};
+
+export type SchedulesValidateConstraintsResponse = (unknown);
+
+export type SchedulesGetNurseScheduleData = {
+    nurseId: string;
+    scheduleId: string;
+};
+
+export type SchedulesGetNurseScheduleResponse = (unknown);
+
+export type ShiftRequestsCreateShiftRequestData = {
+    requestBody: ShiftRequestCreate;
+};
+
+export type ShiftRequestsCreateShiftRequestResponse = (ShiftRequestPublic);
+
+export type ShiftRequestsReadShiftRequestsData = {
+    month: number;
+    nurseId?: (string | null);
+    year: number;
+};
+
+export type ShiftRequestsReadShiftRequestsResponse = (ShiftRequestsPublic);
+
+export type ShiftRequestsDeleteShiftRequestData = {
+    requestId: string;
+};
+
+export type ShiftRequestsDeleteShiftRequestResponse = (Message);
+
+export type ShiftRequestsBulkCreateShiftRequestsData = {
+    requestBody: BulkShiftRequestCreate;
+};
+
+export type ShiftRequestsBulkCreateShiftRequestsResponse = (ShiftRequestsPublic);
+
+export type ShiftRequestsDeleteMonthShiftRequestsData = {
+    month: number;
+    nurseId?: (string | null);
+    year: number;
+};
+
+export type ShiftRequestsDeleteMonthShiftRequestsResponse = (Message);
+
+export type ShiftRequestsUploadShiftRequestsCsvData = {
+    formData: Body_shift_requests_upload_shift_requests_csv;
+    month: number;
+    year: number;
+};
+
+export type ShiftRequestsUploadShiftRequestsCsvResponse = (ShiftRequestsPublic);
 
 export type UsersReadUsersData = {
     limit?: number;

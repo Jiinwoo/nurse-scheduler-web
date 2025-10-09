@@ -15,9 +15,15 @@ import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
+import { Route as LayoutShiftRequestsRouteImport } from './routes/_layout/shift-requests'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
+import { Route as LayoutScheduleGeneratorRouteImport } from './routes/_layout/schedule-generator'
+import { Route as LayoutPreviousShiftsRouteImport } from './routes/_layout/previous-shifts'
+import { Route as LayoutNursesRouteImport } from './routes/_layout/nurses'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutSchedulesIndexRouteImport } from './routes/_layout/schedules/index'
+import { Route as LayoutSchedulesScheduleIdRouteImport } from './routes/_layout/schedules/$scheduleId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -48,9 +54,29 @@ const LayoutIndexRoute = LayoutIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutShiftRequestsRoute = LayoutShiftRequestsRouteImport.update({
+  id: '/shift-requests',
+  path: '/shift-requests',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutScheduleGeneratorRoute = LayoutScheduleGeneratorRouteImport.update({
+  id: '/schedule-generator',
+  path: '/schedule-generator',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutPreviousShiftsRoute = LayoutPreviousShiftsRouteImport.update({
+  id: '/previous-shifts',
+  path: '/previous-shifts',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutNursesRoute = LayoutNursesRouteImport.update({
+  id: '/nurses',
+  path: '/nurses',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutItemsRoute = LayoutItemsRouteImport.update({
@@ -63,6 +89,17 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutSchedulesIndexRoute = LayoutSchedulesIndexRouteImport.update({
+  id: '/schedules/',
+  path: '/schedules/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutSchedulesScheduleIdRoute =
+  LayoutSchedulesScheduleIdRouteImport.update({
+    id: '/schedules/$scheduleId',
+    path: '/schedules/$scheduleId',
+    getParentRoute: () => LayoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
@@ -71,8 +108,14 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/items': typeof LayoutItemsRoute
+  '/nurses': typeof LayoutNursesRoute
+  '/previous-shifts': typeof LayoutPreviousShiftsRoute
+  '/schedule-generator': typeof LayoutScheduleGeneratorRoute
   '/settings': typeof LayoutSettingsRoute
+  '/shift-requests': typeof LayoutShiftRequestsRoute
   '/': typeof LayoutIndexRoute
+  '/schedules/$scheduleId': typeof LayoutSchedulesScheduleIdRoute
+  '/schedules': typeof LayoutSchedulesIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -81,8 +124,14 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/items': typeof LayoutItemsRoute
+  '/nurses': typeof LayoutNursesRoute
+  '/previous-shifts': typeof LayoutPreviousShiftsRoute
+  '/schedule-generator': typeof LayoutScheduleGeneratorRoute
   '/settings': typeof LayoutSettingsRoute
+  '/shift-requests': typeof LayoutShiftRequestsRoute
   '/': typeof LayoutIndexRoute
+  '/schedules/$scheduleId': typeof LayoutSchedulesScheduleIdRoute
+  '/schedules': typeof LayoutSchedulesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,8 +142,14 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/items': typeof LayoutItemsRoute
+  '/_layout/nurses': typeof LayoutNursesRoute
+  '/_layout/previous-shifts': typeof LayoutPreviousShiftsRoute
+  '/_layout/schedule-generator': typeof LayoutScheduleGeneratorRoute
   '/_layout/settings': typeof LayoutSettingsRoute
+  '/_layout/shift-requests': typeof LayoutShiftRequestsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/schedules/$scheduleId': typeof LayoutSchedulesScheduleIdRoute
+  '/_layout/schedules/': typeof LayoutSchedulesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,8 +160,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/items'
+    | '/nurses'
+    | '/previous-shifts'
+    | '/schedule-generator'
     | '/settings'
+    | '/shift-requests'
     | '/'
+    | '/schedules/$scheduleId'
+    | '/schedules'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -115,8 +176,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/items'
+    | '/nurses'
+    | '/previous-shifts'
+    | '/schedule-generator'
     | '/settings'
+    | '/shift-requests'
     | '/'
+    | '/schedules/$scheduleId'
+    | '/schedules'
   id:
     | '__root__'
     | '/_layout'
@@ -126,8 +193,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_layout/admin'
     | '/_layout/items'
+    | '/_layout/nurses'
+    | '/_layout/previous-shifts'
+    | '/_layout/schedule-generator'
     | '/_layout/settings'
+    | '/_layout/shift-requests'
     | '/_layout/'
+    | '/_layout/schedules/$scheduleId'
+    | '/_layout/schedules/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -182,11 +255,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/shift-requests': {
+      id: '/_layout/shift-requests'
+      path: '/shift-requests'
+      fullPath: '/shift-requests'
+      preLoaderRoute: typeof LayoutShiftRequestsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/settings': {
       id: '/_layout/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof LayoutSettingsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/schedule-generator': {
+      id: '/_layout/schedule-generator'
+      path: '/schedule-generator'
+      fullPath: '/schedule-generator'
+      preLoaderRoute: typeof LayoutScheduleGeneratorRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/previous-shifts': {
+      id: '/_layout/previous-shifts'
+      path: '/previous-shifts'
+      fullPath: '/previous-shifts'
+      preLoaderRoute: typeof LayoutPreviousShiftsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/nurses': {
+      id: '/_layout/nurses'
+      path: '/nurses'
+      fullPath: '/nurses'
+      preLoaderRoute: typeof LayoutNursesRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/items': {
@@ -203,21 +304,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/schedules/': {
+      id: '/_layout/schedules/'
+      path: '/schedules'
+      fullPath: '/schedules'
+      preLoaderRoute: typeof LayoutSchedulesIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/schedules/$scheduleId': {
+      id: '/_layout/schedules/$scheduleId'
+      path: '/schedules/$scheduleId'
+      fullPath: '/schedules/$scheduleId'
+      preLoaderRoute: typeof LayoutSchedulesScheduleIdRouteImport
+      parentRoute: typeof LayoutRoute
+    }
   }
 }
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
+  LayoutNursesRoute: typeof LayoutNursesRoute
+  LayoutPreviousShiftsRoute: typeof LayoutPreviousShiftsRoute
+  LayoutScheduleGeneratorRoute: typeof LayoutScheduleGeneratorRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
+  LayoutShiftRequestsRoute: typeof LayoutShiftRequestsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutSchedulesScheduleIdRoute: typeof LayoutSchedulesScheduleIdRoute
+  LayoutSchedulesIndexRoute: typeof LayoutSchedulesIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutItemsRoute: LayoutItemsRoute,
+  LayoutNursesRoute: LayoutNursesRoute,
+  LayoutPreviousShiftsRoute: LayoutPreviousShiftsRoute,
+  LayoutScheduleGeneratorRoute: LayoutScheduleGeneratorRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
+  LayoutShiftRequestsRoute: LayoutShiftRequestsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutSchedulesScheduleIdRoute: LayoutSchedulesScheduleIdRoute,
+  LayoutSchedulesIndexRoute: LayoutSchedulesIndexRoute,
 }
 
 const LayoutRouteWithChildren =
