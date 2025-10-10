@@ -40,7 +40,7 @@ jobs:
             type=sha,prefix={{branch}}-
 
       - name: Build and push Frontend image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: ./frontend
           push: true
