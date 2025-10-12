@@ -39,9 +39,11 @@ function ScheduleGeneratorPage() {
     const navigate = useNavigate()
     const generateMutation = useGenerateSchedule()
 
-    // 현재 날짜 정보
-    const currentYear = new Date().getFullYear()
-    const currentMonth = new Date().getMonth() + 1
+    // 다음 달 날짜 정보
+    const today = new Date()
+    const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1)
+    const defaultYear = nextMonth.getFullYear()
+    const defaultMonth = nextMonth.getMonth() + 1
 
     const {
         register,
@@ -50,8 +52,8 @@ function ScheduleGeneratorPage() {
         formState: {errors, isSubmitting},
     } = useForm<FormData>({
         defaultValues: {
-            year: currentYear,
-            month: currentMonth,
+            year: defaultYear,
+            month: defaultMonth,
             holidays: 8,
             holidays_over: 0,
             num_solutions: 1,

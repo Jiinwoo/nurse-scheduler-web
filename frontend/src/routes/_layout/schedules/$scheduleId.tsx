@@ -25,12 +25,16 @@ import {
     FiCheck,
     FiUpload,
     FiGrid,
+    FiDownload,
+    FiEdit,
 } from 'react-icons/fi'
-import {useSchedule, useUpdateScheduleStatus} from '@/hooks/useSchedules'
+import {useSchedule, useUpdateScheduleStatus, useBulkUpdateAssignments} from '@/hooks/useSchedules'
 import {useNurses} from '@/hooks/useNurses'
 import {useReadLastDaysShifts} from '@/hooks/usePreviousShifts'
 import {useShiftRequests} from '@/hooks/useShiftRequests'
 import type {ScheduleStatus, ShiftType} from '@/client'
+import {exportScheduleToExcel} from '@/utils/exportScheduleToExcel'
+import {ScheduleEditor} from '@/components/Schedules/ScheduleEditor'
 
 const statusLabels: Record<ScheduleStatus, string> = {
     draft: '초안',
@@ -69,6 +73,7 @@ function ScheduleDetailPage() {
     const {data: schedule, isLoading, error} = useSchedule(scheduleId)
     const {data: nursesData} = useNurses()
     const updateStatusMutation = useUpdateScheduleStatus()
+    const bulkUpdateMutation = useBulkUpdateAssignments()
 
     // 이전달 마지막 5일 근무 데이터 조회
     const {data: lastDaysShifts} = useReadLastDaysShifts({
@@ -85,6 +90,7 @@ function ScheduleDetailPage() {
 
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
     const [viewType, setViewType] = useState<'table' | 'calendar'>('table')
+    const [editMode, setEditMode] = useState(false)
 
     const handleStatusChange = async (newStatus: ScheduleStatus) => {
         if (window.confirm(`스케줄 상태를 "${statusLabels[newStatus]}"로 변경하시겠습니까?`)) {
@@ -97,6 +103,16 @@ function ScheduleDetailPage() {
                 console.error('Status update failed:', error)
             }
         }
+    }
+
+    const handleExcelExport = () => {
+        if (!schedule || !nursesData?.data) return
+
+        exportScheduleToExcel({
+            schedule,
+            nurses: nursesData.data,
+            lastDaysShifts: lastDaysShifts?.data || []
+        })
     }
 
     if (isLoading) {
@@ -438,7 +454,10 @@ function ScheduleDetailPage() {
                         <Button
                             variant={viewType === 'table' ? 'solid' : 'outline'}
                             colorScheme={viewType === 'table' ? 'blue' : 'gray'}
-                            onClick={() => setViewType('table')}
+                            onClick={() => {
+                                setViewType('table')
+                                setEditMode(false)
+                            }}
                             size="sm"
                         >
                             <FiGrid/>
@@ -447,11 +466,33 @@ function ScheduleDetailPage() {
                         <Button
                             variant={viewType === 'calendar' ? 'solid' : 'outline'}
                             colorScheme={viewType === 'calendar' ? 'blue' : 'gray'}
-                            onClick={() => setViewType('calendar')}
+                            onClick={() => {
+                                setViewType('calendar')
+                                setEditMode(false)
+                            }}
                             size="sm"
                         >
                             <FiCalendar/>
                             캘린더
+                        </Button>
+                        {schedule.status === 'draft' && (
+                            <Button
+                                variant={editMode ? 'solid' : 'outline'}
+                                colorScheme={editMode ? 'orange' : 'gray'}
+                                onClick={() => setEditMode(!editMode)}
+                                size="sm"
+                            >
+                                <FiEdit/>
+                                {editMode ? '편집 모드 종료' : '편집 모드'}
+                            </Button>
+                        )}
+                        <Button
+                            colorScheme="green"
+                            onClick={handleExcelExport}
+                            size="sm"
+                        >
+                            <FiDownload/>
+                            Excel 다운로드
                         </Button>
                         {nextStatus && (
                             <Button
@@ -493,7 +534,21 @@ function ScheduleDetailPage() {
                 </Box>
 
                 {/* 뷰 전환에 따른 렌더링 */}
-                {viewType === 'table' ? (
+                {editMode ? (
+                    <ScheduleEditor
+                        schedule={schedule}
+                        nurses={sortedNurses}
+                        lastDaysShifts={lastDaysShifts?.data || []}
+                        shiftRequestsByDate={shiftRequestsByDate}
+                        onSave={async (updates) => {
+                            await bulkUpdateMutation.mutateAsync({
+                                scheduleId,
+                                updates,
+                            })
+                        }}
+                        onCancel={() => setEditMode(false)}
+                    />
+                ) : viewType === 'table' ? (
                     renderTableView()
                 ) : (
                     <>

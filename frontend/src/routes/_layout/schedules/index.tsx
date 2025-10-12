@@ -45,10 +45,16 @@ export const Route = createFileRoute('/_layout/schedules/')({
 
 function SchedulesPage() {
 
+    // 다음 달 기준으로 필터 설정
+    const today = new Date()
+    const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1)
+    const defaultYear = nextMonth.getFullYear()
+    const defaultMonth = nextMonth.getMonth() + 1
+
     // 필터 상태
     const [filters, setFilters] = useState({
-        year: new Date().getFullYear(),
-        month: new Date().getMonth() + 1,
+        year: defaultYear,
+        month: defaultMonth,
         status: '' as ScheduleStatus | '',
         skip: 0,
         limit: 100,

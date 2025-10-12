@@ -26,23 +26,24 @@ import {
 } from 'react-icons/fi'
 import {
   useShiftRequests,
-  useCreateShiftRequest,
   useDeleteShiftRequest,
   useDeleteMonthShiftRequests,
-  useUploadShiftRequestsCsv
+  useUploadShiftRequestsCsv,
+  useBulkCreateShiftRequests
 } from '@/hooks/useShiftRequests'
 import { useNurses } from '@/hooks/useNurses'
 import { Field } from '@/components/ui/field'
-import type { ShiftRequestCreate } from '@/client'
 
 export const Route = createFileRoute('/_layout/shift-requests' as any)({
   component: ShiftRequestsPage,
 })
 
 function ShiftRequestsPage() {
-  // 현재 날짜 정보
-  const currentYear = new Date().getFullYear()
-  const currentMonth = new Date().getMonth() + 1
+  // 현재 날짜 정보 (기본값: 다음 달)
+  const today = new Date()
+  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1)
+  const currentYear = nextMonth.getFullYear()
+  const currentMonth = nextMonth.getMonth() + 1
 
   // 필터 상태
   const [filters, setFilters] = useState({
@@ -55,7 +56,16 @@ function ShiftRequestsPage() {
   const [newRequest, setNewRequest] = useState({
     nurseId: '',
     requestDate: '',
+    shiftType: 'O' as 'D' | 'E' | 'N' | 'O',
   })
+
+  // 배치 저장을 위한 대기 중인 요청 목록
+  const [pendingRequests, setPendingRequests] = useState<Array<{
+    nurseId: string
+    nurseName: string
+    requestDate: string
+    shiftType: 'D' | 'E' | 'N' | 'O'
+  }>>([])
 
   // CSV 업로드를 위한 상태
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -69,34 +79,63 @@ function ShiftRequestsPage() {
 
   const { data: nursesData } = useNurses({ is_active: true })
 
-  const createMutation = useCreateShiftRequest()
   const deleteMutation = useDeleteShiftRequest()
   const deleteMonthMutation = useDeleteMonthShiftRequests()
   const uploadCsvMutation = useUploadShiftRequestsCsv()
+  const bulkCreateMutation = useBulkCreateShiftRequests()
 
   // 필터 변경 핸들러
   const handleFilterChange = (key: string, value: any) => {
     setFilters(prev => ({ ...prev, [key]: value }))
   }
 
-  // 새 요청 추가 핸들러
-  const handleAddRequest = async () => {
+  // 대기 목록에 요청 추가 핸들러
+  const handleAddToPending = () => {
     if (!newRequest.nurseId || !newRequest.requestDate) {
       alert('간호사와 날짜를 모두 선택해주세요.')
       return
     }
 
-    try {
-      const requestData: ShiftRequestCreate = {
-        nurse_id: newRequest.nurseId,
-        request_date: newRequest.requestDate,
-        shift_type: 'O', // 희망근무는 기본적으로 휴무 요청 (O = OFF)
-      }
+    const nurse = nursesData?.data.find(n => n.id === newRequest.nurseId)
+    if (!nurse) {
+      alert('간호사 정보를 찾을 수 없습니다.')
+      return
+    }
 
-      await createMutation.mutateAsync(requestData)
-      setNewRequest({ nurseId: '', requestDate: '' })
+    setPendingRequests(prev => [...prev, {
+      nurseId: newRequest.nurseId,
+      nurseName: nurse.name,
+      requestDate: newRequest.requestDate,
+      shiftType: newRequest.shiftType,
+    }])
+    // 간호사는 유지하고 날짜만 초기화
+    setNewRequest(prev => ({ ...prev, requestDate: '', shiftType: 'O' }))
+  }
+
+  // 대기 목록에서 요청 제거
+  const handleRemoveFromPending = (index: number) => {
+    setPendingRequests(prev => prev.filter((_, i) => i !== index))
+  }
+
+  // 일괄 저장 핸들러
+  const handleBulkSave = async () => {
+    if (pendingRequests.length === 0) {
+      alert('저장할 요청이 없습니다.')
+      return
+    }
+
+    try {
+      await bulkCreateMutation.mutateAsync({
+        requests: pendingRequests.map(req => ({
+          nurse_id: req.nurseId,
+          request_date: req.requestDate,
+          shift_type: req.shiftType,
+        }))
+      })
+      setPendingRequests([])
+      alert(`${pendingRequests.length}건의 요청이 저장되었습니다.`)
     } catch (error) {
-      console.error('Failed to create shift request:', error)
+      console.error('Failed to bulk create shift requests:', error)
     }
   }
 
@@ -304,19 +343,70 @@ function ShiftRequestsPage() {
                     type="date"
                     value={newRequest.requestDate}
                     onChange={(e) => setNewRequest(prev => ({ ...prev, requestDate: e.target.value }))}
+                    min={`${currentYear}-${String(currentMonth).padStart(2, '0')}-01`}
                   />
+                </Field>
+
+                <Field label="근무 타입" w="120px">
+                  <select
+                    value={newRequest.shiftType}
+                    onChange={(e) => setNewRequest(prev => ({ ...prev, shiftType: e.target.value as 'D' | 'E' | 'N' | 'O' }))}
+                    style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc', width: '100%' }}
+                  >
+                    <option value="O">휴무 (O)</option>
+                    <option value="D">데이 (D)</option>
+                    <option value="E">이브닝 (E)</option>
+                    <option value="N">나이트 (N)</option>
+                  </select>
                 </Field>
 
                 <Button
                   colorScheme="blue"
-                  onClick={handleAddRequest}
-                  disabled={createMutation.isPending}
+                  onClick={handleAddToPending}
                   alignSelf="end"
                 >
                   <FiPlus />
                   추가
                 </Button>
               </HStack>
+
+              {/* 대기 중인 요청 목록 */}
+              {pendingRequests.length > 0 && (
+                <Box mt={4} p={3} bg="white" borderRadius="md" border="1px solid" borderColor="blue.200">
+                  <HStack justifyContent="space-between" mb={2}>
+                    <Heading size="xs">저장 대기 중 ({pendingRequests.length}건)</Heading>
+                    <Button
+                      size="sm"
+                      colorScheme="green"
+                      onClick={handleBulkSave}
+                      disabled={bulkCreateMutation.isPending}
+                    >
+                      {bulkCreateMutation.isPending ? '저장 중...' : '일괄 저장'}
+                    </Button>
+                  </HStack>
+                  <VStack gap={1} align="stretch">
+                    {pendingRequests.map((req, index) => (
+                      <Flex key={index} justify="space-between" align="center" fontSize="sm" p={2} bg="gray.50" borderRadius="sm">
+                        <Text>
+                          {req.nurseName} - {new Date(req.requestDate).toLocaleDateString('ko-KR')} - {
+                            req.shiftType === 'O' ? '휴무' :
+                            req.shiftType === 'D' ? '데이' :
+                            req.shiftType === 'E' ? '이브닝' : '나이트'
+                          }
+                        </Text>
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          color="red.500"
+                          onClick={() => handleRemoveFromPending(index)}
+                        >
+                          <FiTrash2 size={12} />
+                        </Button>
+                      </Flex>
+                    ))}
+                  </VStack>
+                </Box>
+              )}
             </Box>
           </VStack>
         </Box>
@@ -412,7 +502,8 @@ function ShiftRequestsPage() {
         <Box bg="blue.50" p={4} borderRadius="md">
           <Heading size="sm" mb={2}>사용 안내</Heading>
           <VStack align="start" gap={1} fontSize="sm">
-            <Text>• 희망근무 요청은 기본적으로 휴무 요청으로 처리됩니다.</Text>
+            <Text>• 근무 타입: 휴무(O), 데이(D), 이브닝(E), 나이트(N) 중 선택 가능합니다.</Text>
+            <Text>• 여러 요청을 추가한 후 '일괄 저장' 버튼으로 한 번에 저장할 수 있습니다.</Text>
             <Text>• 스케줄 생성 시 이 요청들이 자동으로 반영됩니다.</Text>
             <Text>• 간호사별로 필터링하여 개별 관리가 가능합니다.</Text>
             <Text>• 월별 일괄 삭제로 새로운 월의 요청을 준비할 수 있습니다.</Text>

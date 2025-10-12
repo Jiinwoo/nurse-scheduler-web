@@ -6,6 +6,7 @@ import {
   type SchedulesPublic,
   type ScheduleWithAssignments,
   type ScheduleStatus,
+  type ShiftType,
   type ApiError
 } from "@/client"
 import { handleError } from "@/utils"
@@ -114,5 +115,40 @@ export const useNurseSchedule = (scheduleId: string, nurseId: string) => {
     queryKey: ["schedules", scheduleId, "nurses", nurseId],
     queryFn: () => SchedulesService.getNurseSchedule({ scheduleId, nurseId }),
     enabled: !!(scheduleId && nurseId),
+  })
+}
+
+// 벌크 근무 배정 수정
+export const useBulkUpdateAssignments = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      scheduleId,
+      updates,
+    }: {
+      scheduleId: string
+      updates: Array<{ nurse_id: string; assignment_date: string; shift_type: ShiftType }>
+    }) =>
+      SchedulesService.bulkUpdateAssignments({
+        scheduleId,
+        requestBody: { updates },
+      }),
+    onSuccess: (_, { scheduleId }) => {
+      queryClient.invalidateQueries({ queryKey: ["schedules"] })
+      queryClient.invalidateQueries({ queryKey: ["schedules", scheduleId] })
+    },
+    onError: (err: ApiError) => {
+      handleError(err)
+    },
+  })
+}
+
+// 스케줄 검증
+export const useValidateSchedule = (scheduleId: string) => {
+  return useQuery({
+    queryKey: ["schedules", scheduleId, "validate"],
+    queryFn: () => SchedulesService.validateSchedule({ scheduleId }),
+    enabled: false, // 수동으로 호출
   })
 }

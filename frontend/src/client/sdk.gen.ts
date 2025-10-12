@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, NursesCreateNurseData, NursesCreateNurseResponse, NursesReadNursesData, NursesReadNursesResponse, NursesReadNurseData, NursesReadNurseResponse, NursesUpdateNurseData, NursesUpdateNurseResponse, NursesDeleteNurseData, NursesDeleteNurseResponse, NursesImportNursesData, NursesImportNursesResponse, NursesBulkCreateNursesData, NursesBulkCreateNursesResponse, PreviousShiftsReadPreviousShiftsData, PreviousShiftsReadPreviousShiftsResponse, PreviousShiftsImportFromScheduleData, PreviousShiftsImportFromScheduleResponse, PreviousShiftsBulkCreatePreviousShiftsData, PreviousShiftsBulkCreatePreviousShiftsResponse, PreviousShiftsReadLastDaysShiftsData, PreviousShiftsReadLastDaysShiftsResponse, PreviousShiftsDeleteMonthPreviousShiftsData, PreviousShiftsDeleteMonthPreviousShiftsResponse, PreviousShiftsUploadPreviousShiftsCsvData, PreviousShiftsUploadPreviousShiftsCsvResponse, PrivateCreateUserData, PrivateCreateUserResponse, SchedulesGenerateScheduleData, SchedulesGenerateScheduleResponse, SchedulesReadSchedulesData, SchedulesReadSchedulesResponse, SchedulesReadScheduleData, SchedulesReadScheduleResponse, SchedulesDeleteScheduleData, SchedulesDeleteScheduleResponse, SchedulesUpdateScheduleStatusData, SchedulesUpdateScheduleStatusResponse, SchedulesGetScheduleStatisticsData, SchedulesGetScheduleStatisticsResponse, SchedulesValidateConstraintsData, SchedulesValidateConstraintsResponse, SchedulesGetNurseScheduleData, SchedulesGetNurseScheduleResponse, ShiftRequestsCreateShiftRequestData, ShiftRequestsCreateShiftRequestResponse, ShiftRequestsReadShiftRequestsData, ShiftRequestsReadShiftRequestsResponse, ShiftRequestsDeleteShiftRequestData, ShiftRequestsDeleteShiftRequestResponse, ShiftRequestsBulkCreateShiftRequestsData, ShiftRequestsBulkCreateShiftRequestsResponse, ShiftRequestsDeleteMonthShiftRequestsData, ShiftRequestsDeleteMonthShiftRequestsResponse, ShiftRequestsUploadShiftRequestsCsvData, ShiftRequestsUploadShiftRequestsCsvResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, NursesCreateNurseData, NursesCreateNurseResponse, NursesReadNursesData, NursesReadNursesResponse, NursesReadNurseData, NursesReadNurseResponse, NursesUpdateNurseData, NursesUpdateNurseResponse, NursesDeleteNurseData, NursesDeleteNurseResponse, NursesImportNursesData, NursesImportNursesResponse, NursesBulkCreateNursesData, NursesBulkCreateNursesResponse, PreviousShiftsReadPreviousShiftsData, PreviousShiftsReadPreviousShiftsResponse, PreviousShiftsImportFromScheduleData, PreviousShiftsImportFromScheduleResponse, PreviousShiftsBulkCreatePreviousShiftsData, PreviousShiftsBulkCreatePreviousShiftsResponse, PreviousShiftsReadLastDaysShiftsData, PreviousShiftsReadLastDaysShiftsResponse, PreviousShiftsDeleteMonthPreviousShiftsData, PreviousShiftsDeleteMonthPreviousShiftsResponse, PreviousShiftsUploadPreviousShiftsCsvData, PreviousShiftsUploadPreviousShiftsCsvResponse, PrivateCreateUserData, PrivateCreateUserResponse, SchedulesGenerateScheduleData, SchedulesGenerateScheduleResponse, SchedulesReadSchedulesData, SchedulesReadSchedulesResponse, SchedulesReadScheduleData, SchedulesReadScheduleResponse, SchedulesDeleteScheduleData, SchedulesDeleteScheduleResponse, SchedulesUpdateScheduleStatusData, SchedulesUpdateScheduleStatusResponse, SchedulesGetScheduleStatisticsData, SchedulesGetScheduleStatisticsResponse, SchedulesValidateConstraintsData, SchedulesValidateConstraintsResponse, SchedulesGetNurseScheduleData, SchedulesGetNurseScheduleResponse, SchedulesBulkUpdateAssignmentsData, SchedulesBulkUpdateAssignmentsResponse, SchedulesValidateScheduleData, SchedulesValidateScheduleResponse, ShiftRequestsCreateShiftRequestData, ShiftRequestsCreateShiftRequestResponse, ShiftRequestsReadShiftRequestsData, ShiftRequestsReadShiftRequestsResponse, ShiftRequestsDeleteShiftRequestData, ShiftRequestsDeleteShiftRequestResponse, ShiftRequestsBulkCreateShiftRequestsData, ShiftRequestsBulkCreateShiftRequestsResponse, ShiftRequestsDeleteMonthShiftRequestsData, ShiftRequestsDeleteMonthShiftRequestsResponse, ShiftRequestsUploadShiftRequestsCsvData, ShiftRequestsUploadShiftRequestsCsvResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class ItemsService {
     /**
@@ -714,6 +714,51 @@ export class SchedulesService {
             path: {
                 schedule_id: data.scheduleId,
                 nurse_id: data.nurseId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Bulk Update Assignments
+     * 여러 근무 배정을 한 번에 수정 (DRAFT 상태만 가능, 트랜잭션 처리)
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @param data.requestBody
+     * @returns BulkAssignmentUpdateResponse Successful Response
+     * @throws ApiError
+     */
+    public static bulkUpdateAssignments(data: SchedulesBulkUpdateAssignmentsData): CancelablePromise<SchedulesBulkUpdateAssignmentsResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/schedules/{schedule_id}/assignments/bulk',
+            path: {
+                schedule_id: data.scheduleId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Validate Schedule
+     * 스케줄 제약 조건 검증 (하드/소프트 제약 분리)
+     * @param data The data for the request.
+     * @param data.scheduleId
+     * @returns ScheduleValidationResult Successful Response
+     * @throws ApiError
+     */
+    public static validateSchedule(data: SchedulesValidateScheduleData): CancelablePromise<SchedulesValidateScheduleResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/schedules/{schedule_id}/validate',
+            path: {
+                schedule_id: data.scheduleId
             },
             errors: {
                 422: 'Validation Error'
