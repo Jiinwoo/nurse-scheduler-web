@@ -5,17 +5,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import SessionDep, get_current_active_superuser
 from app.models import (
+    BulkAssignmentUpdateRequest,
+    BulkAssignmentUpdateResponse,
     Message,
     ScheduleGenerateRequest,
     SchedulePublic,
     SchedulesPublic,
     ScheduleStatus,
     ScheduleUpdate,
+    ScheduleValidationResult,
     ScheduleWithAssignments,
     User,
 )
 from app.nurse_crud import schedule as schedule_crud
 from app.services import scheduler_service
+from app.services.scheduler_validator import validate_schedule_assignments
 
 router = APIRouter()
 
@@ -173,3 +177,60 @@ def get_nurse_schedule(schedule_id: UUID, nurse_id: UUID, session: SessionDep) -
             detail="No assignments found for this nurse in this schedule",
         )
     return {"nurse_id": nurse_id, "assignments": assignments}
+
+
+@router.put(
+    "/{schedule_id}/assignments/bulk", response_model=BulkAssignmentUpdateResponse
+)
+def bulk_update_assignments(
+    *,
+    session: SessionDep,
+    schedule_id: UUID,
+    update_request: BulkAssignmentUpdateRequest,
+    _current_user: User = Depends(get_current_active_superuser),
+) -> Any:
+    """여러 근무 배정을 한 번에 수정 (DRAFT 상태만 가능, 트랜잭션 처리)"""
+    # 스케줄 존재 및 상태 확인
+    schedule = schedule_crud.get_schedule(session, schedule_id)
+    if not schedule:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+
+    if schedule.status != ScheduleStatus.DRAFT:
+        raise HTTPException(
+            status_code=400,
+            detail="Only DRAFT schedules can be modified",
+        )
+
+    # 업데이트 목록을 tuple 형식으로 변환
+    updates = [
+        (item.nurse_id, item.assignment_date, item.shift_type)
+        for item in update_request.updates
+    ]
+
+    # 벌크 업데이트 실행
+    updated_assignments = schedule_crud.bulk_update_assignments(
+        session, schedule_id, updates
+    )
+
+    if not updated_assignments:
+        raise HTTPException(
+            status_code=404,
+            detail="One or more assignments not found. No changes were made.",
+        )
+
+    return BulkAssignmentUpdateResponse(
+        updated_count=len(updated_assignments),
+        assignments=updated_assignments,
+    )
+
+
+@router.post("/{schedule_id}/validate", response_model=ScheduleValidationResult)
+def validate_schedule(
+    *,
+    session: SessionDep,
+    schedule_id: UUID,
+    _current_user: User = Depends(get_current_active_superuser),
+) -> Any:
+    """스케줄 제약 조건 검증 (하드/소프트 제약 분리)"""
+    result = validate_schedule_assignments(session, schedule_id)
+    return result

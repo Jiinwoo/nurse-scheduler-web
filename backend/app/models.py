@@ -314,6 +314,10 @@ class ScheduleAssignmentCreate(ScheduleAssignmentBase):
     pass
 
 
+class ScheduleAssignmentUpdate(SQLModel):
+    shift_type: ShiftType = Field(sa_column=Column(SQLEnum(ShiftType)))
+
+
 class ScheduleAssignment(ScheduleAssignmentBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
@@ -354,4 +358,48 @@ class ScheduleGenerateRequest(SQLModel):
 
 
 class ScheduleWithAssignments(SchedulePublic):
+    assignments: list[ScheduleAssignmentPublic]
+
+
+# Validation Models
+class ConstraintViolation(SQLModel):
+    """제약 조건 위반 정보"""
+
+    constraint_type: str  # 제약 조건 이름
+    severity: str  # "hard" or "soft"
+    description: str  # 위반 내용 설명
+    affected_items: list[str] = Field(default_factory=list)  # 영향받는 간호사/날짜
+
+
+class ScheduleValidationResult(SQLModel):
+    """스케줄 검증 결과"""
+
+    is_valid: bool  # 하드 제약 조건을 모두 만족하는지 여부
+    hard_constraints: list[ConstraintViolation] = Field(
+        default_factory=list
+    )  # 하드 제약 위반 목록
+    soft_constraints: list[ConstraintViolation] = Field(
+        default_factory=list
+    )  # 소프트 제약 위반 목록
+    score: int | None = None  # 소프트 제약 점수 (optional)
+
+
+class AssignmentUpdateItem(SQLModel):
+    """개별 근무 배정 수정 항목"""
+
+    nurse_id: uuid.UUID
+    assignment_date: date
+    shift_type: ShiftType
+
+
+class BulkAssignmentUpdateRequest(SQLModel):
+    """벌크 근무 배정 수정 요청"""
+
+    updates: list[AssignmentUpdateItem] = Field(min_length=1)
+
+
+class BulkAssignmentUpdateResponse(SQLModel):
+    """벌크 근무 배정 수정 응답"""
+
+    updated_count: int
     assignments: list[ScheduleAssignmentPublic]

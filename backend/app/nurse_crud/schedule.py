@@ -223,3 +223,92 @@ def get_latest_schedule(session: Session, year: int, month: int) -> Schedule | N
 
     result = session.exec(statement)
     return result.first()
+
+
+def update_assignment(
+    session: Session,
+    schedule_id: UUID,
+    nurse_id: UUID,
+    assignment_date: date,
+    new_shift_type: ShiftType,
+) -> ScheduleAssignment | None:
+    """특정 배정의 shift_type 업데이트 (DRAFT 상태만 수정 가능)"""
+    # 스케줄 상태 확인
+    schedule = get_schedule(session, schedule_id)
+    if not schedule:
+        return None
+
+    if schedule.status != ScheduleStatus.DRAFT:
+        return None  # DRAFT 상태가 아니면 수정 불가
+
+    # 해당 배정 찾기
+    statement = select(ScheduleAssignment).where(
+        ScheduleAssignment.schedule_id == schedule_id,
+        ScheduleAssignment.nurse_id == nurse_id,
+        ScheduleAssignment.assignment_date == assignment_date,
+    )
+    result = session.exec(statement)
+    assignment = result.first()
+
+    if not assignment:
+        return None
+
+    # shift_type 업데이트
+    assignment.shift_type = new_shift_type
+    session.add(assignment)
+    session.commit()
+    session.refresh(assignment)
+
+    return assignment
+
+
+def bulk_update_assignments(
+    session: Session,
+    schedule_id: UUID,
+    updates: list[tuple[UUID, date, ShiftType]],
+) -> list[ScheduleAssignment] | None:
+    """여러 배정을 한 번에 업데이트 (DRAFT 상태만 수정 가능, 트랜잭션 처리)"""
+    # 스케줄 상태 확인
+    schedule = get_schedule(session, schedule_id)
+    if not schedule:
+        return None
+
+    if schedule.status != ScheduleStatus.DRAFT:
+        return None  # DRAFT 상태가 아니면 수정 불가
+
+    updated_assignments = []
+
+    try:
+        for nurse_id, assignment_date, new_shift_type in updates:
+            # 해당 배정 찾기
+            statement = select(ScheduleAssignment).where(
+                ScheduleAssignment.schedule_id == schedule_id,
+                ScheduleAssignment.nurse_id == nurse_id,
+                ScheduleAssignment.assignment_date == assignment_date,
+            )
+            result = session.exec(statement)
+            assignment = result.first()
+
+            if not assignment:
+                # 배정을 찾을 수 없으면 롤백
+                session.rollback()
+                return None
+
+            # shift_type 업데이트
+            assignment.shift_type = new_shift_type
+            session.add(assignment)
+            updated_assignments.append(assignment)
+
+        # 모든 업데이트가 성공하면 커밋
+        session.commit()
+
+        # 업데이트된 배정들을 refresh
+        for assignment in updated_assignments:
+            session.refresh(assignment)
+
+        return updated_assignments
+
+    except Exception:
+        # 오류 발생 시 롤백
+        session.rollback()
+        return None

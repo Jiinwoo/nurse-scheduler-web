@@ -158,14 +158,13 @@ class NurseScheduler:
             holidays,
             holidays_over,
             previous_shifts,
+            shift_requests,
             shifts,
             reduced_acting_dates,
         )
 
         # 최적화 목표 설정
-        objective = self._create_objective(
-            nurses, dates, shift_requests, shifts, holidays
-        )
+        objective = self._create_objective(nurses, dates, shifts, holidays)
         self.model.Maximize(objective)
 
         # 솔버 실행
@@ -206,12 +205,16 @@ class NurseScheduler:
         holidays: int,
         holidays_over: int,
         previous_shifts: list[PreviousShift],
+        shift_requests: list[ShiftRequest],
         shifts: dict,
         reduced_acting_dates: list[int] | None = None,
     ):
         """제약 조건 추가"""
 
-        # 1. 휴무일 수 제약 (최소/최대)
+        # 1. 희망 근무 필수 조건 (가장 먼저 적용)
+        self._add_shift_request_constraints(nurses, dates, shift_requests, shifts)
+
+        # 2. 휴무일 수 제약 (최소/최대)
         for nurse in nurses:
             off_count = 0
             for d in dates:
@@ -225,7 +228,7 @@ class NurseScheduler:
             # 최대 휴무일 제한 (보장 휴무일 + 허용 추가 휴무일)
             self.model.Add(off_count <= holidays + holidays_over)
 
-        # 2. 근무별 경력 구성 규칙
+        # 3. 근무별 경력 구성 규칙
         for d in dates:
             # Day 근무 시 시니어 간호사 포함 (정확히 1명)
             senior_day_count = 0
@@ -241,7 +244,7 @@ class NurseScheduler:
                         is_senior_day.Not()
                     )
                     senior_day_count += is_senior_day
-            self.model.Add(senior_day_count == 1)
+            self.model.Add(senior_day_count >= 1)
 
             # Evening 근무 시 시니어 간호사 포함 (정확히 1명)
             senior_evening_count = 0
@@ -257,7 +260,7 @@ class NurseScheduler:
                         is_senior_evening.Not()
                     )
                     senior_evening_count += is_senior_evening
-            self.model.Add(senior_evening_count == 1)
+            self.model.Add(senior_evening_count >= 1)
 
             # Night 근무 경력별 구성 (시니어 1, 중간 1, 주니어 1)
             senior_nurses_on_night = []
@@ -285,7 +288,7 @@ class NurseScheduler:
             self.model.Add(sum(mid_level_nurses_on_night) == 1)
             self.model.Add(sum(junior_nurses_on_night) == 1)
 
-        # 3. 역할 기반 제약 (Day/Evening 근무)
+        # 4. 역할 기반 제약 (Day/Evening 근무)
         for d in dates:
             # Day 근무: charge + training_charge 3명, acting 2~3명
             charge_day_count = 0
@@ -366,27 +369,27 @@ class NurseScheduler:
                 self.model.Add(acting_evening_count >= 2)
                 self.model.Add(acting_evening_count <= 3)
 
-        # 4. 나이트 근무 연속성 (2일 또는 3일) - 월 경계 처리 포함
+                # 5. 나이트 근무 연속성 (2일 또는 3일) - 월 경계 처리 포함
         self._add_night_consecutive_constraints(nurses, dates, shifts, previous_shifts)
 
-        # 5. 나이트 근무 후 2일 휴무 - 월 경계 처리 포함
+        # 6. 나이트 근무 후 2일 휴무 - 월 경계 처리 포함
         self._add_night_rest_constraints(nurses, dates, shifts, previous_shifts)
 
-        # 6. 최대 5일 연속 근무 - 월 경계 처리 포함
+        # 7. 최대 5일 연속 근무 - 월 경계 처리 포함
         self._add_max_consecutive_work_constraints(
             nurses, dates, previous_shifts, shifts
         )
 
-        # 7. 나이트 근무 불가능한 간호사는 나이트 근무 금지
+        # 8. 나이트 근무 불가능한 간호사는 나이트 근무 금지
         for nurse in nurses:
             if not nurse.night_possible:
                 for d in dates:
                     self.model.Add(shifts[(nurse.name, d)] != 2)  # NIGHT = 2
 
-        # 8. Evening 근무 후 다음 날 Day 근무 금지
+        # 9. Evening 근무 후 다음 날 Day 근무 금지
         self._add_evening_day_constraint(nurses, dates, previous_shifts, shifts)
 
-        # 9. training_charge 특수 제약 조건
+        # 10. training_charge 특수 제약 조건
         self._add_training_charge_constraints(nurses, dates, shifts)
 
     def _add_night_consecutive_constraints(
@@ -649,36 +652,11 @@ class NurseScheduler:
         self,
         nurses: list[Nurse],
         dates: list[date],
-        shift_requests: list[ShiftRequest],
         shifts: dict,
         holidays: int,
     ) -> cp_model.LinearExpr:
         """최적화 목표 생성"""
         objective_terms = []
-
-        # 희망 근무 반영 (가중치 10)
-        request_dict = {}
-        for request in shift_requests:
-            key = (request.nurse_name, request.date)
-            request_dict[key] = request.shift_type
-
-        for nurse in nurses:
-            for d in dates:
-                key = (nurse.name, d)
-                if key in request_dict:
-                    requested_shift = request_dict[key]
-                    shift_value = self._shift_type_to_int(requested_shift)
-
-                    # 희망 근무와 일치하면 보상
-                    is_match = self.model.NewBoolVar(f"request_match_{nurse.name}_{d}")
-                    self.model.Add(
-                        shifts[(nurse.name, d)] == shift_value
-                    ).OnlyEnforceIf(is_match)
-                    self.model.Add(
-                        shifts[(nurse.name, d)] != shift_value
-                    ).OnlyEnforceIf(is_match.Not())
-
-                    objective_terms.append(is_match * 60)
 
         # 나이트 근무 그룹별 균등 분배 (가중치 -5)
         # 1단계: 간호사 그룹 분리 (시니어/미드/주니어)
@@ -828,7 +806,7 @@ class NurseScheduler:
             self.model.Add(excess_offs == off_count - holidays)
             objective_terms.append(excess_offs * -5)
 
-        # 팀 다양성 보상 (가중치 1) - Day, Evening 근무만
+        # 팀 다양성 보상 (가중치 2) - Day, Evening 근무만
         teams_for_diversity = list(
             {nurse.team for nurse in nurses if nurse.team != "-"}
         )
@@ -871,7 +849,7 @@ class NurseScheduler:
                             team_var.Not()
                         )
 
-                        objective_terms.append(team_var)
+                        objective_terms.append(team_var * 2)
 
         return sum(objective_terms) if objective_terms else self.model.NewConstant(0)
 
@@ -1011,3 +989,25 @@ class NurseScheduler:
 
                     # training_charge 간호사는 최대 1명까지만 동시 근무 가능
                     self.model.Add(training_charge_count <= 1)
+
+    def _add_shift_request_constraints(
+        self,
+        nurses: list[Nurse],
+        dates: list[date],
+        shift_requests: list[ShiftRequest],
+        shifts: dict,
+    ):
+        """희망 근무를 필수 조건으로 적용 (hard constraint)"""
+        request_dict = {}
+        for request in shift_requests:
+            key = (request.nurse_name, request.date)
+            request_dict[key] = request.shift_type
+
+        for nurse in nurses:
+            for d in dates:
+                key = (nurse.name, d)
+                if key in request_dict:
+                    requested_shift = request_dict[key]
+                    shift_value = self._shift_type_to_int(requested_shift)
+                    # 해당 날짜에 요청된 시프트를 강제 할당
+                    self.model.Add(shifts[(nurse.name, d)] == shift_value)
