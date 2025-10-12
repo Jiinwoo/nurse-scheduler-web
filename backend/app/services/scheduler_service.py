@@ -1,40 +1,40 @@
 """스케줄러 서비스 어댑터"""
-from typing import List, Optional, Dict
+
 from uuid import UUID
-from datetime import date
+
 from sqlmodel import Session
 
-from app.services.scheduler_engine import NurseScheduler
 # from app.services.scheduler_copy import NurseScheduler
 from app.models import (
-    Schedule, ScheduleCreate, ScheduleStatus,
-    Nurse, ShiftRequest, PreviousShift
+    Schedule,
+    ScheduleCreate,
+    ScheduleStatus,
 )
 from app.nurse_crud import nurse as nurse_crud
-from app.nurse_crud import shift_request as shift_request_crud
 from app.nurse_crud import previous_shift as previous_shift_crud
 from app.nurse_crud import schedule as schedule_crud
-
+from app.nurse_crud import shift_request as shift_request_crud
 from app.services.data_converters import (
-    db_nurse_to_scheduler,
-    db_request_to_scheduler_with_nurse,
-    db_previous_to_scheduler_with_nurse,
-    scheduler_result_to_db_assignments,
+    build_nurse_id_to_name_map,
     build_nurse_name_to_id_map,
-    build_nurse_id_to_name_map
+    db_nurse_to_scheduler,
+    db_previous_to_scheduler_with_nurse,
+    db_request_to_scheduler_with_nurse,
+    scheduler_result_to_db_assignments,
 )
+from app.services.scheduler_engine import NurseScheduler
 
 
 def generate_schedule(
-        session: Session,
-        year: int,
-        month: int,
-        holidays: int,
-        holidays_over: int = 3,
-        num_solutions: int = 1,
-        reduced_acting_dates: Optional[List[int]] = None,
-        created_by: Optional[UUID] = None
-) -> List[Schedule]:
+    session: Session,
+    year: int,
+    month: int,
+    holidays: int,
+    holidays_over: int = 3,
+    num_solutions: int = 1,
+    reduced_acting_dates: list[int] | None = None,
+    created_by: UUID | None = None,
+) -> list[Schedule]:
     """스케줄 생성 - DB 데이터를 기반으로 스케줄러 실행"""
 
     # 1. DB에서 필요한 데이터 조회
@@ -44,9 +44,7 @@ def generate_schedule(
         raise ValueError("No active nurses found")
 
     # 1.2. 해당 월의 희망 근무 요청 조회
-    db_shift_requests = shift_request_crud.get_requests_by_month(
-        session, year, month
-    )
+    db_shift_requests = shift_request_crud.get_requests_by_month(session, year, month)
 
     # 1.3. 이전 달의 근무 기록 조회 (마지막 5일)
     prev_month = month - 1 if month > 1 else 12
@@ -104,7 +102,7 @@ def generate_schedule(
         previous_shifts=scheduler_previous,
         shift_requests=scheduler_requests,
         num_solutions=num_solutions,
-        reduced_acting_dates=reduced_acting_dates
+        reduced_acting_dates=reduced_acting_dates,
     )
     if not scheduler_results:
         raise ValueError("No feasible schedule found. Try adjusting constraints.")
@@ -112,7 +110,7 @@ def generate_schedule(
     # 6. 결과를 DB에 저장
     saved_schedules = []
 
-    for i, scheduler_result in enumerate(scheduler_results):
+    for _i, scheduler_result in enumerate(scheduler_results):
         # 6.1. Schedule 생성
         schedule_create = ScheduleCreate(
             year=year,
@@ -120,16 +118,14 @@ def generate_schedule(
             holidays=holidays,
             holidays_over=holidays_over,
             status=ScheduleStatus.DRAFT,
-            num_solutions=1  # 각 솔루션은 개별 스케줄로 저장
+            num_solutions=1,  # 각 솔루션은 개별 스케줄로 저장
         )
         db_schedule = schedule_crud.create_schedule(
             session, schedule_create, created_by
         )
         # 6.2. ScheduleAssignment 생성
         assignments = scheduler_result_to_db_assignments(
-            scheduler_result,
-            db_schedule.id,
-            nurse_name_to_id
+            scheduler_result, db_schedule.id, nurse_name_to_id
         )
 
         schedule_crud.save_assignments(session, db_schedule.id, assignments)
@@ -140,10 +136,8 @@ def generate_schedule(
 
 
 def validate_schedule_constraints(
-        session: Session,
-        year: int,
-        month: int
-) -> Dict[str, bool]:
+    session: Session, _year: int, _month: int
+) -> dict[str, bool]:
     """스케줄링 제약 조건 검증"""
 
     # 간호사 데이터 조회
@@ -155,19 +149,22 @@ def validate_schedule_constraints(
     # 각 제약 조건 검증
     validations = {
         "minimum_nurses": len(scheduler_nurses) >= 15,
-        "night_capable_nurses": len([n for n in scheduler_nurses if n.night_possible]) >= 3,
-        "senior_night_nurses": len([n for n in scheduler_nurses if n.night_possible and n.is_senior]) >= 1,
-        "charge_nurses": len([n for n in scheduler_nurses if n.role.value == "charge"]) >= 3,
-        "acting_nurses": len([n for n in scheduler_nurses if n.role.value == "acting"]) >= 2,
+        "night_capable_nurses": len([n for n in scheduler_nurses if n.night_possible])
+        >= 3,
+        "senior_night_nurses": len(
+            [n for n in scheduler_nurses if n.night_possible and n.is_senior]
+        )
+        >= 1,
+        "charge_nurses": len([n for n in scheduler_nurses if n.role.value == "charge"])
+        >= 3,
+        "acting_nurses": len([n for n in scheduler_nurses if n.role.value == "acting"])
+        >= 2,
     }
 
     return validations
 
 
-def get_schedule_statistics(
-        session: Session,
-        schedule_id: UUID
-) -> Dict:
+def get_schedule_statistics(session: Session, schedule_id: UUID) -> dict:
     """스케줄 통계 정보 조회"""
 
     # 스케줄과 배정 정보 조회
@@ -187,7 +184,7 @@ def get_schedule_statistics(
                 "day_shifts": 0,
                 "evening_shifts": 0,
                 "night_shifts": 0,
-                "off_days": 0
+                "off_days": 0,
             }
 
         nurse_stats[nurse_id]["total_days"] += 1
@@ -206,5 +203,5 @@ def get_schedule_statistics(
         "year": schedule.year,
         "month": schedule.month,
         "total_assignments": len(assignments),
-        "nurse_statistics": nurse_stats
+        "nurse_statistics": nurse_stats,
     }

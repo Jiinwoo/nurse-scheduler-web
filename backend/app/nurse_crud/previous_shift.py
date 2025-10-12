@@ -1,14 +1,18 @@
-from typing import List, Optional
-from uuid import UUID
 from datetime import date
-from sqlmodel import select
-from sqlmodel import Session
-from app.models import PreviousShift, PreviousShiftCreate, ShiftType, Schedule, ScheduleAssignment
+from uuid import UUID
+
+from sqlmodel import Session, select
+
+from app.models import (
+    PreviousShift,
+    PreviousShiftCreate,
+    Schedule,
+    ScheduleAssignment,
+)
 
 
 def create_previous_shift(
-    session: Session,
-    shift_create: PreviousShiftCreate
+    session: Session, shift_create: PreviousShiftCreate
 ) -> PreviousShift:
     """이전 근무 기록 생성"""
     db_shift = PreviousShift.model_validate(shift_create)
@@ -18,10 +22,7 @@ def create_previous_shift(
     return db_shift
 
 
-def get_previous_shift(
-    session: Session,
-    shift_id: UUID
-) -> Optional[PreviousShift]:
+def get_previous_shift(session: Session, shift_id: UUID) -> PreviousShift | None:
     """ID로 이전 근무 조회"""
     statement = select(PreviousShift).where(PreviousShift.id == shift_id)
     result = session.exec(statement)
@@ -29,10 +30,8 @@ def get_previous_shift(
 
 
 def get_previous_shifts_by_month(
-    session: Session,
-    year: int,
-    month: int
-) -> List[PreviousShift]:
+    session: Session, year: int, month: int
+) -> list[PreviousShift]:
     """특정 월의 이전 근무 기록 조회"""
     month_year = f"{year:04d}-{month:02d}"
     statement = select(PreviousShift).where(PreviousShift.month_year == month_year)
@@ -41,10 +40,8 @@ def get_previous_shifts_by_month(
 
 
 def get_previous_shifts_by_nurse(
-    session: Session,
-    nurse_id: UUID,
-    month_year: Optional[str] = None
-) -> List[PreviousShift]:
+    session: Session, nurse_id: UUID, month_year: str | None = None
+) -> list[PreviousShift]:
     """특정 간호사의 이전 근무 기록 조회"""
     statement = select(PreviousShift).where(PreviousShift.nurse_id == nurse_id)
 
@@ -58,11 +55,8 @@ def get_previous_shifts_by_nurse(
 
 
 def get_last_days_of_month(
-    session: Session,
-    year: int,
-    month: int,
-    days: int = 5
-) -> List[PreviousShift]:
+    session: Session, year: int, month: int, days: int = 5
+) -> list[PreviousShift]:
     """이전 달의 마지막 N일 근무 기록 조회"""
     month_year = f"{year:04d}-{month:02d}"
 
@@ -77,20 +71,21 @@ def get_last_days_of_month(
     last_date = date(next_year, next_month, 1) - date.resolution
     start_date = date(last_date.year, last_date.month, max(1, last_date.day - days + 1))
 
-    statement = select(PreviousShift).where(
-        PreviousShift.month_year == month_year,
-        PreviousShift.shift_date >= start_date,
-        PreviousShift.shift_date <= last_date
-    ).order_by(PreviousShift.shift_date)
+    statement = (
+        select(PreviousShift)
+        .where(
+            PreviousShift.month_year == month_year,
+            PreviousShift.shift_date >= start_date,
+            PreviousShift.shift_date <= last_date,
+        )
+        .order_by(PreviousShift.shift_date)
+    )
 
     result = session.exec(statement)
     return result.all()
 
 
-def import_from_schedule(
-    session: Session,
-    schedule_id: UUID
-) -> List[PreviousShift]:
+def import_from_schedule(session: Session, schedule_id: UUID) -> list[PreviousShift]:
     """완료된 스케줄에서 이전 근무 기록 가져오기"""
     # 스케줄 조회
     schedule_statement = select(Schedule).where(Schedule.id == schedule_id)
@@ -120,7 +115,7 @@ def import_from_schedule(
             nurse_id=assignment.nurse_id,
             shift_date=assignment.assignment_date,
             shift_type=assignment.shift_type,
-            month_year=month_year
+            month_year=month_year,
         )
         db_shift = PreviousShift.model_validate(shift_data)
         session.add(db_shift)
@@ -134,18 +129,15 @@ def import_from_schedule(
 
 
 def bulk_create_previous_shifts(
-    session: Session,
-    shifts: List[PreviousShiftCreate]
-) -> List[PreviousShift]:
+    session: Session, shifts: list[PreviousShiftCreate]
+) -> list[PreviousShift]:
     """이전 근무 기록 일괄 생성"""
     db_shifts = []
 
     for shift_data in shifts:
         # 중복 확인 (같은 간호사, 같은 날짜)
         existing = get_by_nurse_and_date(
-            session,
-            shift_data.nurse_id,
-            shift_data.shift_date
+            session, shift_data.nurse_id, shift_data.shift_date
         )
         if existing:
             session.delete(existing)
@@ -163,23 +155,17 @@ def bulk_create_previous_shifts(
 
 
 def get_by_nurse_and_date(
-    session: Session,
-    nurse_id: UUID,
-    shift_date: date
-) -> Optional[PreviousShift]:
+    session: Session, nurse_id: UUID, shift_date: date
+) -> PreviousShift | None:
     """특정 간호사의 특정 날짜 이전 근무 조회"""
     statement = select(PreviousShift).where(
-        PreviousShift.nurse_id == nurse_id,
-        PreviousShift.shift_date == shift_date
+        PreviousShift.nurse_id == nurse_id, PreviousShift.shift_date == shift_date
     )
     result = session.exec(statement)
     return result.first()
 
 
-def delete_previous_shift(
-    session: Session,
-    shift_id: UUID
-) -> bool:
+def delete_previous_shift(session: Session, shift_id: UUID) -> bool:
     """이전 근무 기록 삭제"""
     db_shift = get_previous_shift(session, shift_id)
     if not db_shift:
@@ -190,11 +176,7 @@ def delete_previous_shift(
     return True
 
 
-def delete_by_month(
-    session: Session,
-    year: int,
-    month: int
-) -> int:
+def delete_by_month(session: Session, year: int, month: int) -> int:
     """특정 월의 모든 이전 근무 기록 삭제"""
     shifts = get_previous_shifts_by_month(session, year, month)
 

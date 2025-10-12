@@ -1,14 +1,11 @@
-from typing import List, Optional
 from uuid import UUID
-from sqlmodel import select
-from sqlmodel import Session
+
+from sqlmodel import Session, select
+
 from app.models import Nurse, NurseCreate, NurseUpdate, RoleType
 
 
-def create_nurse(
-        session: Session,
-        nurse_create: NurseCreate
-) -> Nurse:
+def create_nurse(session: Session, nurse_create: NurseCreate) -> Nurse:
     """간호사 생성"""
     db_nurse = Nurse.model_validate(nurse_create)
     session.add(db_nurse)
@@ -17,20 +14,14 @@ def create_nurse(
     return db_nurse
 
 
-def get_nurse(
-        session: Session,
-        nurse_id: UUID
-) -> Optional[Nurse]:
+def get_nurse(session: Session, nurse_id: UUID) -> Nurse | None:
     """ID로 간호사 조회"""
     statement = select(Nurse).where(Nurse.id == nurse_id)
     result = session.exec(statement)
     return result.first()
 
 
-def get_nurse_by_name(
-        session: Session,
-        name: str
-) -> Optional[Nurse]:
+def get_nurse_by_name(session: Session, name: str) -> Nurse | None:
     """이름으로 간호사 조회"""
     statement = select(Nurse).where(Nurse.name == name)
     result = session.exec(statement)
@@ -38,14 +29,14 @@ def get_nurse_by_name(
 
 
 def get_nurses(
-        session: Session,
-        skip: int = 0,
-        limit: int = 100,
-        team: Optional[str] = None,
-        role: Optional[RoleType] = None,
-        night_possible: Optional[bool] = None,
-        is_active: bool = True
-) -> List[Nurse]:
+    session: Session,
+    skip: int = 0,
+    limit: int = 100,
+    team: str | None = None,
+    role: RoleType | None = None,
+    night_possible: bool | None = None,
+    is_active: bool = True,
+) -> list[Nurse]:
     """간호사 목록 조회 (필터링 가능)"""
     statement = select(Nurse)
 
@@ -68,10 +59,8 @@ def get_nurses(
 
 
 def update_nurse(
-        session: Session,
-        nurse_id: UUID,
-        nurse_update: NurseUpdate
-) -> Optional[Nurse]:
+    session: Session, nurse_id: UUID, nurse_update: NurseUpdate
+) -> Nurse | None:
     """간호사 정보 수정"""
     db_nurse = get_nurse(session, nurse_id)
     if not db_nurse:
@@ -83,6 +72,7 @@ def update_nurse(
 
     # updated_at 갱신
     from datetime import date
+
     db_nurse.updated_at = date.today()
 
     session.add(db_nurse)
@@ -91,11 +81,7 @@ def update_nurse(
     return db_nurse
 
 
-def delete_nurse(
-        session: Session,
-        nurse_id: UUID,
-        hard_delete: bool = False
-) -> bool:
+def delete_nurse(session: Session, nurse_id: UUID, hard_delete: bool = False) -> bool:
     """간호사 삭제 (기본: soft delete)"""
     db_nurse = get_nurse(session, nurse_id)
     if not db_nurse:
@@ -107,6 +93,7 @@ def delete_nurse(
         # Soft delete
         db_nurse.is_active = False
         from datetime import date
+
         db_nurse.updated_at = date.today()
         session.add(db_nurse)
 
@@ -114,10 +101,7 @@ def delete_nurse(
     return True
 
 
-def bulk_create_nurses(
-        session: Session,
-        nurses_data: List[NurseCreate]
-) -> List[Nurse]:
+def bulk_create_nurses(session: Session, nurses_data: list[NurseCreate]) -> list[Nurse]:
     """간호사 일괄 생성 (CSV 임포트용)"""
     db_nurses = []
     for nurse_data in nurses_data:
@@ -142,11 +126,11 @@ def bulk_create_nurses(
 
 
 def count_nurses(
-        session: Session,
-        team: Optional[str] = None,
-        role: Optional[RoleType] = None,
-        night_possible: Optional[bool] = None,
-        is_active: bool = True
+    session: Session,
+    team: str | None = None,
+    role: RoleType | None = None,
+    night_possible: bool | None = None,
+    is_active: bool = True,
 ) -> int:
     """간호사 수 카운트"""
     statement = select(Nurse)

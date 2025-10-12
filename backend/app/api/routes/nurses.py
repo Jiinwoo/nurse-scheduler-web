@@ -1,13 +1,20 @@
-from typing import List, Optional, Any
-from uuid import UUID
-from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Query
 import csv
 import io
+from typing import Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from app.api.deps import SessionDep, get_current_active_superuser
 from app.models import (
-    User, Message, NursePublic, NursesPublic, NurseCreate,
-    NurseUpdate, BulkNurseCreate, RoleType
+    BulkNurseCreate,
+    Message,
+    NurseCreate,
+    NursePublic,
+    NursesPublic,
+    NurseUpdate,
+    RoleType,
+    User,
 )
 from app.nurse_crud import nurse as nurse_crud
 
@@ -16,33 +23,36 @@ router = APIRouter()
 
 @router.post("/", response_model=NursePublic)
 def create_nurse(
-        *,
-        session: SessionDep,
-        nurse_in: NurseCreate,
-        current_user: User = Depends(get_current_active_superuser)
+    *,
+    session: SessionDep,
+    nurse_in: NurseCreate,
+    _current_user: User = Depends(get_current_active_superuser),
 ) -> Any:
     """간호사 등록"""
     # 이름 중복 확인
     existing = nurse_crud.get_nurse_by_name(session, nurse_in.name)
     if existing:
         raise HTTPException(
-            status_code=400,
-            detail=f"Nurse with name '{nurse_in.name}' already exists"
+            status_code=400, detail=f"Nurse with name '{nurse_in.name}' already exists"
         )
 
     nurse = nurse_crud.create_nurse(session, nurse_in)
     return nurse
 
 
-@router.get("/", dependencies=[Depends(get_current_active_superuser)], response_model=NursesPublic)
+@router.get(
+    "/",
+    dependencies=[Depends(get_current_active_superuser)],
+    response_model=NursesPublic,
+)
 def read_nurses(
-        session: SessionDep,
-        skip: int = Query(0, ge=0),
-        limit: int = Query(100, ge=1, le=100),
-        team: Optional[str] = None,
-        role: Optional[RoleType] = None,
-        night_possible: Optional[bool] = None,
-        is_active: bool = True
+    session: SessionDep,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=100),
+    team: str | None = None,
+    role: RoleType | None = None,
+    night_possible: bool | None = None,
+    is_active: bool = True,
 ) -> Any:
     """간호사 목록 조회"""
     nurses = nurse_crud.get_nurses(
@@ -52,24 +62,25 @@ def read_nurses(
         team=team,
         role=role,
         night_possible=night_possible,
-        is_active=is_active
+        is_active=is_active,
     )
     count = nurse_crud.count_nurses(
         session,
         team=team,
         role=role,
         night_possible=night_possible,
-        is_active=is_active
+        is_active=is_active,
     )
 
     return NursesPublic(data=nurses, count=count)
 
 
-@router.get("/{nurse_id}", dependencies=[Depends(get_current_active_superuser)], response_model=NursePublic)
-def read_nurse(
-        nurse_id: UUID,
-        session: SessionDep
-) -> Any:
+@router.get(
+    "/{nurse_id}",
+    dependencies=[Depends(get_current_active_superuser)],
+    response_model=NursePublic,
+)
+def read_nurse(nurse_id: UUID, session: SessionDep) -> Any:
     """특정 간호사 조회"""
     nurse = nurse_crud.get_nurse(session, nurse_id)
     if not nurse:
@@ -79,11 +90,11 @@ def read_nurse(
 
 @router.put("/{nurse_id}", response_model=NursePublic)
 def update_nurse(
-        *,
-        session: SessionDep,
-        nurse_id: UUID,
-        nurse_in: NurseUpdate,
-        current_user: User = Depends(get_current_active_superuser)
+    *,
+    session: SessionDep,
+    nurse_id: UUID,
+    nurse_in: NurseUpdate,
+    _current_user: User = Depends(get_current_active_superuser),
 ) -> Any:
     """간호사 정보 수정"""
     # 이름 변경 시 중복 확인
@@ -92,7 +103,7 @@ def update_nurse(
         if existing and existing.id != nurse_id:
             raise HTTPException(
                 status_code=400,
-                detail=f"Nurse with name '{nurse_in.name}' already exists"
+                detail=f"Nurse with name '{nurse_in.name}' already exists",
             )
 
     nurse = nurse_crud.update_nurse(session, nurse_id, nurse_in)
@@ -103,11 +114,11 @@ def update_nurse(
 
 @router.delete("/{nurse_id}")
 def delete_nurse(
-        *,
-        session: SessionDep,
-        nurse_id: UUID,
-        hard_delete: bool = False,
-        current_user: User = Depends(get_current_active_superuser)
+    *,
+    session: SessionDep,
+    nurse_id: UUID,
+    hard_delete: bool = False,
+    _current_user: User = Depends(get_current_active_superuser),
 ) -> Message:
     """간호사 삭제 (기본: soft delete)"""
     success = nurse_crud.delete_nurse(session, nurse_id, hard_delete)
@@ -118,17 +129,17 @@ def delete_nurse(
 
 @router.post("/import", response_model=NursesPublic)
 def import_nurses(
-        *,
-        session: SessionDep,
-        file: UploadFile = File(...),
-        current_user: User = Depends(get_current_active_superuser)
+    *,
+    session: SessionDep,
+    file: UploadFile = File(...),
+    _current_user: User = Depends(get_current_active_superuser),
 ) -> Any:
     """CSV 파일에서 간호사 일괄 등록"""
-    if not file.filename.endswith('.csv'):
+    if not file.filename.endswith(".csv"):
         raise HTTPException(status_code=400, detail="File must be CSV format")
 
     contents = file.file.read()
-    csv_text = contents.decode('utf-8')
+    csv_text = contents.decode("utf-8")
     csv_reader = csv.DictReader(io.StringIO(csv_text))
 
     nurses_to_create = []
@@ -137,17 +148,16 @@ def import_nurses(
         # expected columns: name, experience, team, night_possible, role
         try:
             nurse_data = NurseCreate(
-                name=row['name'],
-                experience=int(row['experience']),
-                team=row['team'],
-                night_possible=row['night_possible'].lower() in ['true', '1', 'yes'],
-                role=RoleType(row['role'])
+                name=row["name"],
+                experience=int(row["experience"]),
+                team=row["team"],
+                night_possible=row["night_possible"].lower() in ["true", "1", "yes"],
+                role=RoleType(row["role"]),
             )
             nurses_to_create.append(nurse_data)
         except (KeyError, ValueError) as e:
             raise HTTPException(
-                status_code=400,
-                detail=f"Invalid CSV format or data: {str(e)}"
+                status_code=400, detail=f"Invalid CSV format or data: {str(e)}"
             )
 
     if not nurses_to_create:
@@ -159,10 +169,10 @@ def import_nurses(
 
 @router.post("/bulk", response_model=NursesPublic)
 def bulk_create_nurses(
-        *,
-        session: SessionDep,
-        nurses_in: BulkNurseCreate,
-        current_user: User = Depends(get_current_active_superuser)
+    *,
+    session: SessionDep,
+    nurses_in: BulkNurseCreate,
+    _current_user: User = Depends(get_current_active_superuser),
 ) -> Any:
     """간호사 일괄 등록 (JSON)"""
     nurses = nurse_crud.bulk_create_nurses(session, nurses_in.nurses)

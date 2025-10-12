@@ -1,10 +1,10 @@
 import uuid
-from enum import Enum
 from datetime import date
-from typing import Optional, List
+from enum import Enum
 
 from pydantic import EmailStr
-from sqlmodel import Field, Relationship, SQLModel, Column, Enum as SQLEnum
+from sqlmodel import Column, Field, Relationship, SQLModel
+from sqlmodel import Enum as SQLEnum
 
 
 # Shared properties
@@ -118,6 +118,7 @@ class NewPassword(SQLModel):
 
 # ============= Nurse Scheduling Models =============
 
+
 # Enums for Nurse Scheduling
 class ShiftType(str, Enum):
     DAY = "D"
@@ -153,12 +154,12 @@ class NurseCreate(NurseBase):
 
 
 class NurseUpdate(SQLModel):
-    name: Optional[str] = Field(default=None, max_length=255)
-    experience: Optional[int] = Field(default=None, ge=0)
-    team: Optional[str] = Field(default=None, max_length=50)
-    night_possible: Optional[bool] = None
-    role: Optional[RoleType] = None
-    is_active: Optional[bool] = None
+    name: str | None = Field(default=None, max_length=255)
+    experience: int | None = Field(default=None, ge=0)
+    team: str | None = Field(default=None, max_length=50)
+    night_possible: bool | None = None
+    role: RoleType | None = None
+    is_active: bool | None = None
 
 
 class Nurse(NurseBase, table=True):
@@ -167,9 +168,15 @@ class Nurse(NurseBase, table=True):
     updated_at: date = Field(default_factory=date.today)
 
     # Relationships
-    shift_requests: List["ShiftRequest"] = Relationship(back_populates="nurse", cascade_delete=True)
-    previous_shifts: List["PreviousShift"] = Relationship(back_populates="nurse", cascade_delete=True)
-    schedule_assignments: List["ScheduleAssignment"] = Relationship(back_populates="nurse")
+    shift_requests: list["ShiftRequest"] = Relationship(
+        back_populates="nurse", cascade_delete=True
+    )
+    previous_shifts: list["PreviousShift"] = Relationship(
+        back_populates="nurse", cascade_delete=True
+    )
+    schedule_assignments: list["ScheduleAssignment"] = Relationship(
+        back_populates="nurse"
+    )
 
     @property
     def is_senior(self) -> bool:
@@ -191,7 +198,7 @@ class NursePublic(NurseBase):
 
 
 class NursesPublic(SQLModel):
-    data: List[NursePublic]
+    data: list[NursePublic]
     count: int
 
 
@@ -211,7 +218,7 @@ class ShiftRequest(ShiftRequestBase, table=True):
     created_at: date = Field(default_factory=date.today)
 
     # Relationships
-    nurse: Optional[Nurse] = Relationship(back_populates="shift_requests")
+    nurse: Nurse | None = Relationship(back_populates="shift_requests")
 
 
 class ShiftRequestPublic(ShiftRequestBase):
@@ -220,7 +227,7 @@ class ShiftRequestPublic(ShiftRequestBase):
 
 
 class ShiftRequestsPublic(SQLModel):
-    data: List[ShiftRequestPublic]
+    data: list[ShiftRequestPublic]
     count: int
 
 
@@ -240,7 +247,7 @@ class PreviousShift(PreviousShiftBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     # Relationships
-    nurse: Optional[Nurse] = Relationship(back_populates="previous_shifts")
+    nurse: Nurse | None = Relationship(back_populates="previous_shifts")
 
 
 class PreviousShiftPublic(PreviousShiftBase):
@@ -248,7 +255,7 @@ class PreviousShiftPublic(PreviousShiftBase):
 
 
 class PreviousShiftsPublic(SQLModel):
-    data: List[PreviousShiftPublic]
+    data: list[PreviousShiftPublic]
     count: int
 
 
@@ -259,38 +266,39 @@ class ScheduleBase(SQLModel):
     holidays: int = Field(ge=0)
     holidays_over: int = Field(ge=0, default=3)
     status: ScheduleStatus = Field(
-        default=ScheduleStatus.DRAFT,
-        sa_column=Column(SQLEnum(ScheduleStatus))
+        default=ScheduleStatus.DRAFT, sa_column=Column(SQLEnum(ScheduleStatus))
     )
 
 
 class ScheduleCreate(ScheduleBase):
-    reduced_acting_dates: Optional[List[int]] = None
+    reduced_acting_dates: list[int] | None = None
     num_solutions: int = Field(default=1, ge=1, le=10)
 
 
 class ScheduleUpdate(SQLModel):
-    status: Optional[ScheduleStatus] = None
+    status: ScheduleStatus | None = None
 
 
 class Schedule(ScheduleBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     created_at: date = Field(default_factory=date.today)
-    created_by: Optional[uuid.UUID] = Field(foreign_key="user.id", nullable=True)
+    created_by: uuid.UUID | None = Field(foreign_key="user.id", nullable=True)
 
     # Relationships
-    assignments: List["ScheduleAssignment"] = Relationship(back_populates="schedule", cascade_delete=True)
-    creator: Optional[User] = Relationship()
+    assignments: list["ScheduleAssignment"] = Relationship(
+        back_populates="schedule", cascade_delete=True
+    )
+    creator: User | None = Relationship()
 
 
 class SchedulePublic(ScheduleBase):
     id: uuid.UUID
     created_at: date
-    created_by: Optional[uuid.UUID]
+    created_by: uuid.UUID | None
 
 
 class SchedulesPublic(SQLModel):
-    data: List[SchedulePublic]
+    data: list[SchedulePublic]
     count: int
 
 
@@ -310,8 +318,8 @@ class ScheduleAssignment(ScheduleAssignmentBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     # Relationships
-    schedule: Optional[Schedule] = Relationship(back_populates="assignments")
-    nurse: Optional[Nurse] = Relationship(back_populates="schedule_assignments")
+    schedule: Schedule | None = Relationship(back_populates="assignments")
+    nurse: Nurse | None = Relationship(back_populates="schedule_assignments")
 
 
 class ScheduleAssignmentPublic(ScheduleAssignmentBase):
@@ -319,21 +327,21 @@ class ScheduleAssignmentPublic(ScheduleAssignmentBase):
 
 
 class ScheduleAssignmentsPublic(SQLModel):
-    data: List[ScheduleAssignmentPublic]
+    data: list[ScheduleAssignmentPublic]
     count: int
 
 
 # Request/Response models for bulk operations
 class BulkNurseCreate(SQLModel):
-    nurses: List[NurseCreate]
+    nurses: list[NurseCreate]
 
 
 class BulkShiftRequestCreate(SQLModel):
-    requests: List[ShiftRequestCreate]
+    requests: list[ShiftRequestCreate]
 
 
 class BulkPreviousShiftCreate(SQLModel):
-    shifts: List[PreviousShiftCreate]
+    shifts: list[PreviousShiftCreate]
 
 
 class ScheduleGenerateRequest(SQLModel):
@@ -342,8 +350,8 @@ class ScheduleGenerateRequest(SQLModel):
     holidays: int = Field(ge=0)
     holidays_over: int = Field(default=3, ge=0)
     num_solutions: int = Field(default=1, ge=1, le=10)
-    reduced_acting_dates: Optional[List[int]] = None
+    reduced_acting_dates: list[int] | None = None
 
 
 class ScheduleWithAssignments(SchedulePublic):
-    assignments: List[ScheduleAssignmentPublic]
+    assignments: list[ScheduleAssignmentPublic]

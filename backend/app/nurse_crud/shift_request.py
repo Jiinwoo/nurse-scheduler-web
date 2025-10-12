@@ -1,14 +1,13 @@
-from typing import List, Optional
-from uuid import UUID
 from datetime import date
-from sqlmodel import select
-from sqlmodel import Session
+from uuid import UUID
+
+from sqlmodel import Session, select
+
 from app.models import ShiftRequest, ShiftRequestCreate, ShiftType
 
 
 def create_shift_request(
-    session: Session,
-    request_create: ShiftRequestCreate
+    session: Session, request_create: ShiftRequestCreate
 ) -> ShiftRequest:
     """희망 근무 요청 생성"""
     db_request = ShiftRequest.model_validate(request_create)
@@ -18,10 +17,7 @@ def create_shift_request(
     return db_request
 
 
-def get_shift_request(
-    session: Session,
-    request_id: UUID
-) -> Optional[ShiftRequest]:
+def get_shift_request(session: Session, request_id: UUID) -> ShiftRequest | None:
     """ID로 희망 근무 요청 조회"""
     statement = select(ShiftRequest).where(ShiftRequest.id == request_id)
     result = session.exec(statement)
@@ -29,11 +25,8 @@ def get_shift_request(
 
 
 def get_requests_by_month(
-    session: Session,
-    year: int,
-    month: int,
-    nurse_id: Optional[UUID] = None
-) -> List[ShiftRequest]:
+    session: Session, year: int, month: int, nurse_id: UUID | None = None
+) -> list[ShiftRequest]:
     """월별 희망 근무 요청 조회"""
     # 해당 월의 시작일과 종료일 계산
     start_date = date(year, month, 1)
@@ -43,8 +36,7 @@ def get_requests_by_month(
         end_date = date(year, month + 1, 1)
 
     statement = select(ShiftRequest).where(
-        ShiftRequest.request_date >= start_date,
-        ShiftRequest.request_date < end_date
+        ShiftRequest.request_date >= start_date, ShiftRequest.request_date < end_date
     )
 
     if nurse_id:
@@ -57,9 +49,9 @@ def get_requests_by_month(
 def get_requests_by_nurse(
     session: Session,
     nurse_id: UUID,
-    start_date: Optional[date] = None,
-    end_date: Optional[date] = None
-) -> List[ShiftRequest]:
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> list[ShiftRequest]:
     """특정 간호사의 희망 근무 요청 조회"""
     statement = select(ShiftRequest).where(ShiftRequest.nurse_id == nurse_id)
 
@@ -75,18 +67,15 @@ def get_requests_by_nurse(
 
 
 def bulk_create_requests(
-    session: Session,
-    requests: List[ShiftRequestCreate]
-) -> List[ShiftRequest]:
+    session: Session, requests: list[ShiftRequestCreate]
+) -> list[ShiftRequest]:
     """희망 근무 요청 일괄 생성"""
     db_requests = []
 
     for request_data in requests:
         # 동일한 날짜에 대한 기존 요청 확인 및 삭제
         existing = get_request_by_nurse_and_date(
-            session,
-            request_data.nurse_id,
-            request_data.request_date
+            session, request_data.nurse_id, request_data.request_date
         )
         if existing:
             session.delete(existing)
@@ -104,23 +93,17 @@ def bulk_create_requests(
 
 
 def get_request_by_nurse_and_date(
-    session: Session,
-    nurse_id: UUID,
-    request_date: date
-) -> Optional[ShiftRequest]:
+    session: Session, nurse_id: UUID, request_date: date
+) -> ShiftRequest | None:
     """특정 간호사의 특정 날짜 요청 조회"""
     statement = select(ShiftRequest).where(
-        ShiftRequest.nurse_id == nurse_id,
-        ShiftRequest.request_date == request_date
+        ShiftRequest.nurse_id == nurse_id, ShiftRequest.request_date == request_date
     )
     result = session.exec(statement)
     return result.first()
 
 
-def delete_shift_request(
-    session: Session,
-    request_id: UUID
-) -> bool:
+def delete_shift_request(session: Session, request_id: UUID) -> bool:
     """희망 근무 요청 삭제"""
     db_request = get_shift_request(session, request_id)
     if not db_request:
@@ -132,10 +115,7 @@ def delete_shift_request(
 
 
 def delete_requests_by_month(
-    session: Session,
-    year: int,
-    month: int,
-    nurse_id: Optional[UUID] = None
+    session: Session, year: int, month: int, nurse_id: UUID | None = None
 ) -> int:
     """월 단위로 희망 근무 요청 삭제"""
     requests = get_requests_by_month(session, year, month, nurse_id)
@@ -150,10 +130,8 @@ def delete_requests_by_month(
 
 
 def update_shift_request(
-    session: Session,
-    request_id: UUID,
-    new_shift_type: ShiftType
-) -> Optional[ShiftRequest]:
+    session: Session, request_id: UUID, new_shift_type: ShiftType
+) -> ShiftRequest | None:
     """희망 근무 요청 수정"""
     db_request = get_shift_request(session, request_id)
     if not db_request:
