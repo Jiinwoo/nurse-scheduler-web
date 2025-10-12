@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  SchedulesService,
+  type ApiError,
   type ScheduleGenerateRequest,
-  type ScheduleUpdate,
-  type SchedulesPublic,
-  type ScheduleWithAssignments,
   type ScheduleStatus,
+  type SchedulesPublic,
+  SchedulesService,
+  type ScheduleUpdate,
+  type ScheduleWithAssignments,
   type ShiftType,
-  type ApiError
 } from "@/client"
 import { handleError } from "@/utils"
 
@@ -63,7 +63,13 @@ export const useUpdateScheduleStatus = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ scheduleId, data }: { scheduleId: string; data: ScheduleUpdate }) =>
+    mutationFn: ({
+      scheduleId,
+      data,
+    }: {
+      scheduleId: string
+      data: ScheduleUpdate
+    }) =>
       SchedulesService.updateScheduleStatus({ scheduleId, requestBody: data }),
     onSuccess: (_, { scheduleId }) => {
       queryClient.invalidateQueries({ queryKey: ["schedules"] })
@@ -128,7 +134,11 @@ export const useBulkUpdateAssignments = () => {
       updates,
     }: {
       scheduleId: string
-      updates: Array<{ nurse_id: string; assignment_date: string; shift_type: ShiftType }>
+      updates: Array<{
+        nurse_id: string
+        assignment_date: string
+        shift_type: ShiftType
+      }>
     }) =>
       SchedulesService.bulkUpdateAssignments({
         scheduleId,

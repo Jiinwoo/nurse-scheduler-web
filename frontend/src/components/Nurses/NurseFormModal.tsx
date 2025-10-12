@@ -1,11 +1,6 @@
-import { useEffect } from 'react'
 import {
+  Alert,
   Button,
-  Input,
-  VStack,
-} from '@chakra-ui/react'
-import { NumberInput, Switch, Alert } from '@chakra-ui/react'
-import {
   DialogActionTrigger,
   DialogBody,
   DialogCloseTrigger,
@@ -14,12 +9,17 @@ import {
   DialogHeader,
   DialogRoot,
   DialogTitle,
-} from '@chakra-ui/react'
-import { useForm, Controller } from 'react-hook-form'
-import { FiAlertCircle } from 'react-icons/fi'
-import { useCreateNurse, useUpdateNurse } from '@/hooks/useNurses'
-import { Field } from '@/components/ui/field'
-import type { NurseCreate, NurseUpdate, NursePublic, RoleType } from '@/client'
+  Input,
+  NumberInput,
+  Switch,
+  VStack,
+} from "@chakra-ui/react"
+import { useEffect } from "react"
+import { Controller, useForm } from "react-hook-form"
+import { FiAlertCircle } from "react-icons/fi"
+import type { NurseCreate, NursePublic, NurseUpdate, RoleType } from "@/client"
+import { Field } from "@/components/ui/field"
+import { useCreateNurse, useUpdateNurse } from "@/hooks/useNurses"
 
 interface NurseFormModalProps {
   isOpen: boolean
@@ -36,7 +36,11 @@ interface FormData {
   is_active: boolean
 }
 
-export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) {
+export function NurseFormModal({
+  isOpen,
+  onClose,
+  nurse,
+}: NurseFormModalProps) {
   const isEditMode = !!nurse
   const createNurseMutation = useCreateNurse()
   const updateNurseMutation = useUpdateNurse()
@@ -49,11 +53,11 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     defaultValues: {
-      name: '',
+      name: "",
       experience: 0,
-      team: '',
+      team: "",
       night_possible: true,
-      role: 'acting',
+      role: "acting",
       is_active: true,
     },
   })
@@ -74,11 +78,11 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
       } else {
         // 등록 모드: 기본값으로 초기화
         reset({
-          name: '',
+          name: "",
           experience: 0,
-          team: '',
+          team: "",
           night_possible: true,
-          role: 'acting',
+          role: "acting",
           is_active: true,
         })
       }
@@ -114,7 +118,7 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
       }
       onClose()
     } catch (error) {
-      console.error('Form submission failed:', error)
+      console.error("Form submission failed:", error)
     }
   }
 
@@ -127,12 +131,16 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
   const mutation = isEditMode ? updateNurseMutation : createNurseMutation
 
   return (
-    <DialogRoot open={isOpen} onOpenChange={(e) => e.open ? undefined : handleClose()} size="md">
+    <DialogRoot
+      open={isOpen}
+      onOpenChange={(e) => (e.open ? undefined : handleClose())}
+      size="md"
+    >
       <DialogContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogHeader>
             <DialogTitle>
-              {isEditMode ? '간호사 정보 수정' : '새 간호사 등록'}
+              {isEditMode ? "간호사 정보 수정" : "새 간호사 등록"}
             </DialogTitle>
             <DialogCloseTrigger />
           </DialogHeader>
@@ -144,7 +152,7 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
                 <Alert.Root status="error">
                   <FiAlertCircle />
                   <Alert.Description>
-                    {mutation.error.message || '처리 중 오류가 발생했습니다.'}
+                    {mutation.error.message || "처리 중 오류가 발생했습니다."}
                   </Alert.Description>
                 </Alert.Root>
               )}
@@ -156,9 +164,12 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
                 errorText={errors.name?.message}
               >
                 <Input
-                  {...register('name', {
-                    required: '이름은 필수입니다.',
-                    minLength: { value: 2, message: '이름은 최소 2글자입니다.' },
+                  {...register("name", {
+                    required: "이름은 필수입니다.",
+                    minLength: {
+                      value: 2,
+                      message: "이름은 최소 2글자입니다.",
+                    },
                   })}
                   placeholder="간호사 이름을 입력하세요"
                 />
@@ -174,13 +185,15 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
                   name="experience"
                   control={control}
                   rules={{
-                    required: '경력은 필수입니다.',
-                    min: { value: 0, message: '경력은 0년 이상이어야 합니다.' },
+                    required: "경력은 필수입니다.",
+                    min: { value: 0, message: "경력은 0년 이상이어야 합니다." },
                   }}
                   render={({ field }) => (
                     <NumberInput.Root
                       value={field.value.toString()}
-                      onValueChange={(details) => field.onChange(parseInt(details.value) || 0)}
+                      onValueChange={(details) =>
+                        field.onChange(parseInt(details.value, 10) || 0)
+                      }
                       min={0}
                       max={50}
                     >
@@ -198,8 +211,8 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
                 errorText={errors.team?.message}
               >
                 <Input
-                  {...register('team', {
-                    required: '팀은 필수입니다.',
+                  {...register("team", {
+                    required: "팀은 필수입니다.",
                   })}
                   placeholder="소속 팀을 입력하세요"
                 />
@@ -226,7 +239,10 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
                   name="night_possible"
                   control={control}
                   render={({ field: { value, onChange } }) => (
-                    <Switch.Root checked={value} onCheckedChange={(details) => onChange(details.checked)}>
+                    <Switch.Root
+                      checked={value}
+                      onCheckedChange={(details) => onChange(details.checked)}
+                    >
                       <Switch.HiddenInput />
                       <Switch.Control />
                     </Switch.Root>
@@ -240,7 +256,10 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
                   name="is_active"
                   control={control}
                   render={({ field: { value, onChange } }) => (
-                    <Switch.Root checked={value} onCheckedChange={(details) => onChange(details.checked)}>
+                    <Switch.Root
+                      checked={value}
+                      onCheckedChange={(details) => onChange(details.checked)}
+                    >
                       <Switch.HiddenInput />
                       <Switch.Control />
                     </Switch.Root>
@@ -260,9 +279,9 @@ export function NurseFormModal({ isOpen, onClose, nurse }: NurseFormModalProps) 
               type="submit"
               colorScheme="blue"
               loading={isSubmitting || mutation.isPending}
-              loadingText={isEditMode ? '수정 중...' : '등록 중...'}
+              loadingText={isEditMode ? "수정 중..." : "등록 중..."}
             >
-              {isEditMode ? '수정' : '등록'}
+              {isEditMode ? "수정" : "등록"}
             </Button>
           </DialogFooter>
         </form>

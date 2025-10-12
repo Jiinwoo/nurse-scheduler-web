@@ -1,55 +1,62 @@
-import { useState, useRef } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
 import {
+  Alert,
+  Badge,
   Box,
   Button,
   Container,
   Flex,
   Heading,
-  Input,
-  Table,
-  Badge,
-  IconButton,
-  VStack,
   HStack,
-  Text,
+  IconButton,
+  Input,
   Spinner,
-} from '@chakra-ui/react'
-import { Switch, Alert } from '@chakra-ui/react'
-import { FiPlus, FiEdit2, FiTrash2, FiUpload, FiAlertCircle } from 'react-icons/fi'
-import { useNurses, useDeleteNurse, useImportNurses } from '@/hooks/useNurses'
-import { NurseFormModal } from '@/components/Nurses/NurseFormModal'
-import { Field } from '@/components/ui/field'
-import type { RoleType, NursePublic } from '@/client'
+  Switch,
+  Table,
+  Text,
+  VStack,
+} from "@chakra-ui/react"
+import { createFileRoute } from "@tanstack/react-router"
+import { useRef, useState } from "react"
+import {
+  FiAlertCircle,
+  FiEdit2,
+  FiPlus,
+  FiTrash2,
+  FiUpload,
+} from "react-icons/fi"
+import type { NursePublic, RoleType } from "@/client"
+import { NurseFormModal } from "@/components/Nurses/NurseFormModal"
+import { Field } from "@/components/ui/field"
+import { useDeleteNurse, useImportNurses, useNurses } from "@/hooks/useNurses"
 
 // 역할 한국어 매핑
 const roleLabels: Record<RoleType, string> = {
-  charge: '수간호사',
-  acting: '주임간호사',
-  training_charge: '교육전담간호사'
+  charge: "수간호사",
+  acting: "주임간호사",
+  training_charge: "교육전담간호사",
 }
 
 // 역할 색상 매핑
 const roleColors: Record<RoleType, string> = {
-  charge: 'purple',
-  acting: 'blue',
-  training_charge: 'green'
+  charge: "purple",
+  acting: "blue",
+  training_charge: "green",
 }
 
-export const Route = createFileRoute('/_layout/nurses')({
+export const Route = createFileRoute("/_layout/nurses")({
   component: NursesPage,
 })
 
 function NursesPage() {
   // 필터 상태
   const [filters, setFilters] = useState({
-    search: '',
-    team: '',
-    role: '' as RoleType | '',
-    night_possible: '',
+    search: "",
+    team: "",
+    role: "" as RoleType | "",
+    night_possible: "",
     is_active: true,
     skip: 0,
-    limit: 100
+    limit: 100,
   })
 
   // 모달 및 선택된 간호사 상태
@@ -60,22 +67,29 @@ function NursesPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // API 호출
-  const { data: nursesData, isLoading, error } = useNurses({
+  const {
+    data: nursesData,
+    isLoading,
+    error,
+  } = useNurses({
     ...filters,
     role: filters.role || undefined,
-    night_possible: filters.night_possible === '' ? undefined : filters.night_possible === 'true'
+    night_possible:
+      filters.night_possible === ""
+        ? undefined
+        : filters.night_possible === "true",
   })
   const deleteNurseMutation = useDeleteNurse()
   const importNursesMutation = useImportNurses()
 
   // 검색 핸들러
   const handleSearchChange = (value: string) => {
-    setFilters(prev => ({ ...prev, search: value, skip: 0 }))
+    setFilters((prev) => ({ ...prev, search: value, skip: 0 }))
   }
 
   // 필터 변경 핸들러
   const handleFilterChange = (key: string, value: any) => {
-    setFilters(prev => ({ ...prev, [key]: value, skip: 0 }))
+    setFilters((prev) => ({ ...prev, [key]: value, skip: 0 }))
   }
 
   // 모달 핸들러
@@ -100,7 +114,7 @@ function NursesPage() {
       try {
         await deleteNurseMutation.mutateAsync({ nurseId })
       } catch (error) {
-        console.error('Delete failed:', error)
+        console.error("Delete failed:", error)
       }
     }
   }
@@ -110,15 +124,17 @@ function NursesPage() {
     fileInputRef.current?.click()
   }
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0]
     if (!file) return
 
     // 파일 형식 검증
-    if (!file.name.toLowerCase().endsWith('.csv')) {
-      alert('CSV 파일만 업로드할 수 있습니다.')
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      alert("CSV 파일만 업로드할 수 있습니다.")
       if (fileInputRef.current) {
-        fileInputRef.current.value = ''
+        fileInputRef.current.value = ""
       }
       return
     }
@@ -126,9 +142,9 @@ function NursesPage() {
     // 파일 크기 검증 (10MB 제한)
     const maxSize = 10 * 1024 * 1024 // 10MB
     if (file.size > maxSize) {
-      alert('파일 크기는 10MB를 초과할 수 없습니다.')
+      alert("파일 크기는 10MB를 초과할 수 없습니다.")
       if (fileInputRef.current) {
-        fileInputRef.current.value = ''
+        fileInputRef.current.value = ""
       }
       return
     }
@@ -140,23 +156,27 @@ function NursesPage() {
         alert(`${result.count}명의 간호사가 성공적으로 등록되었습니다.`)
       }
     } catch (error) {
-      console.error('CSV import failed:', error)
+      console.error("CSV import failed:", error)
       // 에러는 이미 useImportNurses 훅에서 handleError로 처리됨
     } finally {
       // 파일 입력 초기화 (같은 파일 재선택 가능하도록)
       if (fileInputRef.current) {
-        fileInputRef.current.value = ''
+        fileInputRef.current.value = ""
       }
     }
   }
 
   // 필터링된 간호사 목록
-  const filteredNurses = nursesData?.data?.filter(nurse => {
-    if (filters.search && !nurse.name.toLowerCase().includes(filters.search.toLowerCase())) {
-      return false
-    }
-    return true
-  }) || []
+  const filteredNurses =
+    nursesData?.data?.filter((nurse) => {
+      if (
+        filters.search &&
+        !nurse.name.toLowerCase().includes(filters.search.toLowerCase())
+      ) {
+        return false
+      }
+      return true
+    }) || []
 
   if (error) {
     return (
@@ -200,7 +220,7 @@ function NursesPage() {
           type="file"
           accept=".csv"
           onChange={handleFileChange}
-          style={{ display: 'none' }}
+          style={{ display: "none" }}
         />
 
         {/* CSV 업로드 에러 메시지 */}
@@ -208,7 +228,8 @@ function NursesPage() {
           <Alert.Root status="error">
             <FiAlertCircle />
             <Alert.Description>
-              CSV 파일 업로드 중 오류가 발생했습니다: {importNursesMutation.error.message}
+              CSV 파일 업로드 중 오류가 발생했습니다:{" "}
+              {importNursesMutation.error.message}
             </Alert.Description>
           </Alert.Root>
         )}
@@ -229,15 +250,23 @@ function NursesPage() {
                 <Input
                   placeholder="팀 필터링..."
                   value={filters.team}
-                  onChange={(e) => handleFilterChange('team', e.target.value)}
+                  onChange={(e) => handleFilterChange("team", e.target.value)}
                   bg="white"
                 />
               </Field>
               <Field label="역할">
                 <select
                   value={filters.role}
-                  onChange={(e) => handleFilterChange('role', e.target.value as RoleType)}
-                  style={{ background: 'white', padding: '8px', borderRadius: '4px', border: '1px solid #ccc', width: '100%' }}
+                  onChange={(e) =>
+                    handleFilterChange("role", e.target.value as RoleType)
+                  }
+                  style={{
+                    background: "white",
+                    padding: "8px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc",
+                    width: "100%",
+                  }}
                 >
                   <option value="">전체</option>
                   <option value="charge">수간호사</option>
@@ -250,8 +279,23 @@ function NursesPage() {
               <Field label="야간근무 가능">
                 <select
                   value={filters.night_possible}
-                  onChange={(e) => handleFilterChange('night_possible', e.target.value === 'true' ? true : e.target.value === 'false' ? false : '')}
-                  style={{ background: 'white', padding: '8px', borderRadius: '4px', border: '1px solid #ccc', width: '100%' }}
+                  onChange={(e) =>
+                    handleFilterChange(
+                      "night_possible",
+                      e.target.value === "true"
+                        ? true
+                        : e.target.value === "false"
+                          ? false
+                          : "",
+                    )
+                  }
+                  style={{
+                    background: "white",
+                    padding: "8px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc",
+                    width: "100%",
+                  }}
                 >
                   <option value="">전체</option>
                   <option value="true">가능</option>
@@ -261,7 +305,9 @@ function NursesPage() {
               <Field label="활성 상태">
                 <Switch.Root
                   checked={filters.is_active}
-                  onCheckedChange={(checked) => handleFilterChange('is_active', checked)}
+                  onCheckedChange={(checked) =>
+                    handleFilterChange("is_active", checked)
+                  }
                 >
                   <Switch.HiddenInput />
                   <Switch.Control />
@@ -318,13 +364,15 @@ function NursesPage() {
                         </Badge>
                       </Table.Cell>
                       <Table.Cell>
-                        <Badge colorScheme={nurse.night_possible ? 'green' : 'red'}>
-                          {nurse.night_possible ? '가능' : '불가'}
+                        <Badge
+                          colorScheme={nurse.night_possible ? "green" : "red"}
+                        >
+                          {nurse.night_possible ? "가능" : "불가"}
                         </Badge>
                       </Table.Cell>
                       <Table.Cell>
-                        <Badge colorScheme={nurse.is_active ? 'green' : 'gray'}>
-                          {nurse.is_active ? '활성' : '비활성'}
+                        <Badge colorScheme={nurse.is_active ? "green" : "gray"}>
+                          {nurse.is_active ? "활성" : "비활성"}
                         </Badge>
                       </Table.Cell>
                       <Table.Cell>
@@ -358,11 +406,19 @@ function NursesPage() {
         {/* 통계 */}
         {nursesData && (
           <Box bg="white" p={4} borderRadius="md" boxShadow="sm">
-            <Text fontWeight="medium" mb={2}>통계</Text>
+            <Text fontWeight="medium" mb={2}>
+              통계
+            </Text>
             <HStack gap={6}>
               <Text>전체: {nursesData.count}명</Text>
-              <Text>야간 가능: {filteredNurses.filter(n => n.night_possible).length}명</Text>
-              <Text>시니어 (5년+): {filteredNurses.filter(n => n.experience >= 5).length}명</Text>
+              <Text>
+                야간 가능:{" "}
+                {filteredNurses.filter((n) => n.night_possible).length}명
+              </Text>
+              <Text>
+                시니어 (5년+):{" "}
+                {filteredNurses.filter((n) => n.experience >= 5).length}명
+              </Text>
             </HStack>
           </Box>
         )}

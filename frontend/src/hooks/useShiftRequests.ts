@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  ShiftRequestsService,
-  type ShiftRequestCreate,
+  type ApiError,
   type BulkShiftRequestCreate,
+  type ShiftRequestCreate,
   type ShiftRequestsPublic,
-  type ApiError
+  ShiftRequestsService,
 } from "@/client"
 import { handleError } from "@/utils"
 
@@ -90,11 +90,19 @@ export const useUploadShiftRequestsCsv = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ year, month, file }: { year: number; month: number; file: File }) => {
+    mutationFn: ({
+      year,
+      month,
+      file,
+    }: {
+      year: number
+      month: number
+      file: File
+    }) => {
       return ShiftRequestsService.uploadShiftRequestsCsv({
         year,
         month,
-        formData: { file }
+        formData: { file },
       })
     },
     onSuccess: () => {

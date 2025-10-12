@@ -1,17 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  PreviousShiftsService,
+  type ApiError,
   type BulkPreviousShiftCreate,
   type PreviousShiftsPublic,
-  type ApiError
+  PreviousShiftsService,
 } from "@/client"
 import { handleError } from "@/utils"
 
 // 이전 근무 기록 목록 조회
-export const usePreviousShifts = (params: {
-  year: number
-  month: number
-}) => {
+export const usePreviousShifts = (params: { year: number; month: number }) => {
   return useQuery<PreviousShiftsPublic, Error>({
     queryKey: ["previous-shifts", params],
     queryFn: () => PreviousShiftsService.readPreviousShifts(params),
@@ -85,11 +82,19 @@ export const useUploadPreviousShiftsCsv = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ year, month, file }: { year: number; month: number; file: File }) => {
+    mutationFn: ({
+      year,
+      month,
+      file,
+    }: {
+      year: number
+      month: number
+      file: File
+    }) => {
       return PreviousShiftsService.uploadPreviousShiftsCsv({
         year,
         month,
-        formData: { file }
+        formData: { file },
       })
     },
     onSuccess: () => {

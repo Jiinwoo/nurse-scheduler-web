@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  NursesService,
+  type ApiError,
+  type BulkNurseCreate,
   type NurseCreate,
-  type NurseUpdate,
   type NursePublic,
   type NursesPublic,
-  type BulkNurseCreate,
-  type ApiError,
-  type RoleType
+  NursesService,
+  type NurseUpdate,
+  type RoleType,
 } from "@/client"
 import { handleError } from "@/utils"
 
@@ -73,8 +73,13 @@ export const useDeleteNurse = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ nurseId, hardDelete = false }: { nurseId: string; hardDelete?: boolean }) =>
-      NursesService.deleteNurse({ nurseId, hardDelete }),
+    mutationFn: ({
+      nurseId,
+      hardDelete = false,
+    }: {
+      nurseId: string
+      hardDelete?: boolean
+    }) => NursesService.deleteNurse({ nurseId, hardDelete }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["nurses"] })
     },
@@ -107,7 +112,7 @@ export const useImportNurses = () => {
   return useMutation({
     mutationFn: (file: File) => {
       return NursesService.importNurses({
-        formData: { file }
+        formData: { file },
       })
     },
     onSuccess: () => {

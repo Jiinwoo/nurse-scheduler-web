@@ -1,66 +1,66 @@
-import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
 import {
+  Alert,
+  Badge,
   Box,
   Button,
   Container,
   Flex,
   Heading,
-  VStack,
   HStack,
-  Text,
-  Spinner,
   SimpleGrid,
-  Badge,
+  Spinner,
+  Text,
   useDisclosure,
-} from '@chakra-ui/react'
-import { Alert } from '@chakra-ui/react'
+  VStack,
+} from "@chakra-ui/react"
+import { createFileRoute } from "@tanstack/react-router"
+import { useState } from "react"
 import {
+  FiAlertCircle,
   FiClock,
   FiDownload,
-  FiTrash2,
-  FiUser,
-  FiAlertCircle,
   FiInfo,
-  FiUpload
-} from 'react-icons/fi'
+  FiTrash2,
+  FiUpload,
+  FiUser,
+} from "react-icons/fi"
 import {
-  usePreviousShifts,
-  useImportFromSchedule,
-  useDeleteMonthPreviousShifts,
-  useUploadPreviousShiftsCsv
-} from '@/hooks/usePreviousShifts'
-import { useSchedules } from '@/hooks/useSchedules'
-import { useNurses } from '@/hooks/useNurses'
-import { Field } from '@/components/ui/field'
-import {
-  DialogRoot,
-  DialogContent,
-  DialogHeader,
   DialogBody,
-  DialogFooter,
-  DialogTitle,
   DialogCloseTrigger,
-} from '@/components/ui/dialog'
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogRoot,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Field } from "@/components/ui/field"
+import { useNurses } from "@/hooks/useNurses"
+import {
+  useDeleteMonthPreviousShifts,
+  useImportFromSchedule,
+  usePreviousShifts,
+  useUploadPreviousShiftsCsv,
+} from "@/hooks/usePreviousShifts"
+import { useSchedules } from "@/hooks/useSchedules"
 
-export const Route = createFileRoute('/_layout/previous-shifts' as any)({
+export const Route = createFileRoute("/_layout/previous-shifts" as any)({
   component: PreviousShiftsPage,
 })
 
 // 근무 타입 한국어 매핑
 const shiftTypeLabels = {
-  'D': '주간',
-  'E': '오후',
-  'N': '야간',
-  'O': '휴무',
+  D: "주간",
+  E: "오후",
+  N: "야간",
+  O: "휴무",
 } as const
 
 // 근무 타입 색상 매핑
 const shiftTypeColors = {
-  'D': 'yellow',
-  'E': 'orange',
-  'N': 'purple',
-  'O': 'gray',
+  D: "yellow",
+  E: "orange",
+  N: "purple",
+  O: "gray",
 } as const
 
 function PreviousShiftsPage() {
@@ -75,7 +75,11 @@ function PreviousShiftsPage() {
   })
 
   // 모달 상태
-  const { open: isImportOpen, onOpen: onImportOpen, onClose: onImportClose } = useDisclosure()
+  const {
+    open: isImportOpen,
+    onOpen: onImportOpen,
+    onClose: onImportClose,
+  } = useDisclosure()
 
   // CSV 업로드를 위한 상태
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -91,7 +95,7 @@ function PreviousShiftsPage() {
 
   // 필터 변경 핸들러
   const handleFilterChange = (key: string, value: any) => {
-    setFilters(prev => ({ ...prev, [key]: value }))
+    setFilters((prev) => ({ ...prev, [key]: value }))
   }
 
   // 스케줄에서 가져오기 핸들러
@@ -100,17 +104,21 @@ function PreviousShiftsPage() {
       await importMutation.mutateAsync(scheduleId)
       onImportClose()
     } catch (error) {
-      console.error('Failed to import from schedule:', error)
+      console.error("Failed to import from schedule:", error)
     }
   }
 
   // 월별 삭제 핸들러
   const handleDeleteMonth = async () => {
-    if (window.confirm(`${filters.year}년 ${filters.month}월의 모든 이전 근무 기록을 삭제하시겠습니까?`)) {
+    if (
+      window.confirm(
+        `${filters.year}년 ${filters.month}월의 모든 이전 근무 기록을 삭제하시겠습니까?`,
+      )
+    ) {
       try {
         await deleteMonthMutation.mutateAsync(filters)
       } catch (error) {
-        console.error('Failed to delete month shifts:', error)
+        console.error("Failed to delete month shifts:", error)
       }
     }
   }
@@ -118,18 +126,18 @@ function PreviousShiftsPage() {
   // CSV 파일 선택 핸들러
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
-    if (file && file.type === 'text/csv') {
+    if (file && file.type === "text/csv") {
       setSelectedFile(file)
     } else {
-      alert('CSV 파일만 선택할 수 있습니다.')
-      event.target.value = ''
+      alert("CSV 파일만 선택할 수 있습니다.")
+      event.target.value = ""
     }
   }
 
   // CSV 업로드 핸들러
   const handleUploadCsv = async () => {
     if (!selectedFile) {
-      alert('파일을 선택해주세요.')
+      alert("파일을 선택해주세요.")
       return
     }
 
@@ -141,33 +149,43 @@ function PreviousShiftsPage() {
       })
       setSelectedFile(null)
       // 파일 input 리셋
-      const fileInput = document.getElementById('previous-csv-file-input') as HTMLInputElement
+      const fileInput = document.getElementById(
+        "previous-csv-file-input",
+      ) as HTMLInputElement
       if (fileInput) {
-        fileInput.value = ''
+        fileInput.value = ""
       }
-      alert('CSV 파일이 성공적으로 업로드되었습니다.')
+      alert("CSV 파일이 성공적으로 업로드되었습니다.")
     } catch (error) {
-      console.error('Failed to upload CSV:', error)
+      console.error("Failed to upload CSV:", error)
     }
   }
 
   // 간호사별 근무 그룹화
-  const groupedShifts = shiftsData?.data.reduce((acc, shift) => {
-    const nurse = nursesData?.data.find(n => n.id === shift.nurse_id)
-    const nurseName = nurse?.name || '알 수 없음'
+  const groupedShifts =
+    shiftsData?.data.reduce(
+      (acc, shift) => {
+        const nurse = nursesData?.data.find((n) => n.id === shift.nurse_id)
+        const nurseName = nurse?.name || "알 수 없음"
 
-    if (!acc[nurseName]) {
-      acc[nurseName] = []
-    }
-    acc[nurseName].push(shift)
-    return acc
-  }, {} as Record<string, typeof shiftsData.data>) || {}
+        if (!acc[nurseName]) {
+          acc[nurseName] = []
+        }
+        acc[nurseName].push(shift)
+        return acc
+      },
+      {} as Record<string, typeof shiftsData.data>,
+    ) || {}
 
   // 근무 타입별 통계
-  const shiftStats = shiftsData?.data.reduce((acc, shift) => {
-    acc[shift.shift_type] = (acc[shift.shift_type] || 0) + 1
-    return acc
-  }, {} as Record<string, number>) || {}
+  const shiftStats =
+    shiftsData?.data.reduce(
+      (acc, shift) => {
+        acc[shift.shift_type] = (acc[shift.shift_type] || 0) + 1
+        return acc
+      },
+      {} as Record<string, number>,
+    ) || {}
 
   if (error) {
     return (
@@ -197,14 +215,16 @@ function PreviousShiftsPage() {
               type="file"
               accept=".csv"
               onChange={handleFileSelect}
-              style={{ display: 'none' }}
+              style={{ display: "none" }}
             />
             <Button
               colorScheme="green"
-              onClick={() => document.getElementById('previous-csv-file-input')?.click()}
+              onClick={() =>
+                document.getElementById("previous-csv-file-input")?.click()
+              }
             >
               <FiUpload />
-              {selectedFile ? selectedFile.name : 'CSV 선택'}
+              {selectedFile ? selectedFile.name : "CSV 선택"}
             </Button>
             {selectedFile && (
               <Button
@@ -212,20 +232,19 @@ function PreviousShiftsPage() {
                 onClick={handleUploadCsv}
                 disabled={uploadCsvMutation.isPending}
               >
-                {uploadCsvMutation.isPending ? '업로드 중...' : '업로드'}
+                {uploadCsvMutation.isPending ? "업로드 중..." : "업로드"}
               </Button>
             )}
-            <Button
-              colorScheme="blue"
-              onClick={onImportOpen}
-            >
+            <Button colorScheme="blue" onClick={onImportOpen}>
               <FiDownload />
               스케줄에서 가져오기
             </Button>
             <Button
               variant="outline"
               onClick={handleDeleteMonth}
-              disabled={deleteMonthMutation.isPending || !shiftsData?.data.length}
+              disabled={
+                deleteMonthMutation.isPending || !shiftsData?.data.length
+              }
             >
               <FiTrash2 />
               월별 삭제
@@ -237,7 +256,8 @@ function PreviousShiftsPage() {
         <Alert.Root status="info">
           <FiInfo />
           <Alert.Description>
-            이전달 근무 기록을 관리합니다. 스케줄 생성 시 연속성 제약조건에 활용됩니다.
+            이전달 근무 기록을 관리합니다. 스케줄 생성 시 연속성 제약조건에
+            활용됩니다.
           </Alert.Description>
         </Alert.Root>
 
@@ -247,23 +267,43 @@ function PreviousShiftsPage() {
             <Field label="연도" w="150px">
               <select
                 value={filters.year}
-                onChange={(e) => handleFilterChange('year', parseInt(e.target.value))}
-                style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc', width: '100%' }}
+                onChange={(e) =>
+                  handleFilterChange("year", parseInt(e.target.value, 10))
+                }
+                style={{
+                  padding: "8px",
+                  borderRadius: "4px",
+                  border: "1px solid #ccc",
+                  width: "100%",
+                }}
               >
-                {Array.from({ length: 5 }, (_, i) => currentYear - 2 + i).map(year => (
-                  <option key={year} value={year}>{year}년</option>
-                ))}
+                {Array.from({ length: 5 }, (_, i) => currentYear - 2 + i).map(
+                  (year) => (
+                    <option key={year} value={year}>
+                      {year}년
+                    </option>
+                  ),
+                )}
               </select>
             </Field>
 
             <Field label="월" w="120px">
               <select
                 value={filters.month}
-                onChange={(e) => handleFilterChange('month', parseInt(e.target.value))}
-                style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc', width: '100%' }}
+                onChange={(e) =>
+                  handleFilterChange("month", parseInt(e.target.value, 10))
+                }
+                style={{
+                  padding: "8px",
+                  borderRadius: "4px",
+                  border: "1px solid #ccc",
+                  width: "100%",
+                }}
               >
-                {Array.from({ length: 12 }, (_, i) => i + 1).map(month => (
-                  <option key={month} value={month}>{month}월</option>
+                {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
+                  <option key={month} value={month}>
+                    {month}월
+                  </option>
                 ))}
               </select>
             </Field>
@@ -277,21 +317,33 @@ function PreviousShiftsPage() {
               <Heading size="sm">근무 현황 요약</Heading>
               <HStack gap={6} wrap="wrap">
                 <VStack>
-                  <Text fontSize="2xl" fontWeight="bold">{shiftsData.count}</Text>
-                  <Text fontSize="sm" color="gray.600">총 근무</Text>
+                  <Text fontSize="2xl" fontWeight="bold">
+                    {shiftsData.count}
+                  </Text>
+                  <Text fontSize="sm" color="gray.600">
+                    총 근무
+                  </Text>
                 </VStack>
                 <VStack>
                   <Text fontSize="2xl" fontWeight="bold" color="blue.500">
                     {Object.keys(groupedShifts).length}
                   </Text>
-                  <Text fontSize="sm" color="gray.600">참여 간호사</Text>
+                  <Text fontSize="sm" color="gray.600">
+                    참여 간호사
+                  </Text>
                 </VStack>
                 {Object.entries(shiftStats).map(([type, count]) => (
                   <VStack key={type}>
-                    <Text fontSize="2xl" fontWeight="bold" color={`${shiftTypeColors[type as keyof typeof shiftTypeColors]}.500`}>
+                    <Text
+                      fontSize="2xl"
+                      fontWeight="bold"
+                      color={`${shiftTypeColors[type as keyof typeof shiftTypeColors]}.500`}
+                    >
                       {count}
                     </Text>
-                    <Text fontSize="sm" color="gray.600">{shiftTypeLabels[type as keyof typeof shiftTypeLabels]}</Text>
+                    <Text fontSize="sm" color="gray.600">
+                      {shiftTypeLabels[type as keyof typeof shiftTypeLabels]}
+                    </Text>
                   </VStack>
                 ))}
               </HStack>
@@ -315,7 +367,14 @@ function PreviousShiftsPage() {
           ) : (
             <VStack gap={4} p={6}>
               {Object.entries(groupedShifts).map(([nurseName, shifts]) => (
-                <Box key={nurseName} w="full" p={4} border="1px solid" borderColor="gray.200" borderRadius="md">
+                <Box
+                  key={nurseName}
+                  w="full"
+                  p={4}
+                  border="1px solid"
+                  borderColor="gray.200"
+                  borderRadius="md"
+                >
                   <VStack gap={3} align="stretch">
                     <HStack justifyContent="space-between">
                       <HStack gap={2}>
@@ -326,7 +385,11 @@ function PreviousShiftsPage() {
                     </HStack>
                     <SimpleGrid columns={{ base: 3, md: 5, lg: 7 }} gap={2}>
                       {shifts
-                        .sort((a, b) => new Date(a.shift_date).getTime() - new Date(b.shift_date).getTime())
+                        .sort(
+                          (a, b) =>
+                            new Date(a.shift_date).getTime() -
+                            new Date(b.shift_date).getTime(),
+                        )
                         .map((shift) => (
                           <Flex
                             key={shift.id}
@@ -338,16 +401,27 @@ function PreviousShiftsPage() {
                             fontSize="sm"
                           >
                             <Text fontWeight="medium">
-                              {new Date(shift.shift_date).toLocaleDateString('ko-KR', {
-                                month: 'short',
-                                day: 'numeric'
-                              })}
+                              {new Date(shift.shift_date).toLocaleDateString(
+                                "ko-KR",
+                                {
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )}
                             </Text>
                             <Badge
                               size="sm"
-                              colorScheme={shiftTypeColors[shift.shift_type as keyof typeof shiftTypeColors]}
+                              colorScheme={
+                                shiftTypeColors[
+                                  shift.shift_type as keyof typeof shiftTypeColors
+                                ]
+                              }
                             >
-                              {shiftTypeLabels[shift.shift_type as keyof typeof shiftTypeLabels]}
+                              {
+                                shiftTypeLabels[
+                                  shift.shift_type as keyof typeof shiftTypeLabels
+                                ]
+                              }
                             </Badge>
                           </Flex>
                         ))}
@@ -361,18 +435,33 @@ function PreviousShiftsPage() {
 
         {/* 도움말 */}
         <Box bg="blue.50" p={4} borderRadius="md">
-          <Heading size="sm" mb={2}>사용 안내</Heading>
+          <Heading size="sm" mb={2}>
+            사용 안내
+          </Heading>
           <VStack align="start" gap={1} fontSize="sm">
-            <Text>• 이전달 근무 기록은 스케줄 생성 시 연속성 제약조건에 활용됩니다.</Text>
-            <Text>• 기존 스케줄에서 데이터를 가져와 자동으로 입력할 수 있습니다.</Text>
+            <Text>
+              • 이전달 근무 기록은 스케줄 생성 시 연속성 제약조건에 활용됩니다.
+            </Text>
+            <Text>
+              • 기존 스케줄에서 데이터를 가져와 자동으로 입력할 수 있습니다.
+            </Text>
             <Text>• 야간 근무 후 휴식일 등의 제약조건 검증에 중요합니다.</Text>
-            <Text>• 월별로 데이터를 관리하여 정확한 스케줄링을 지원합니다.</Text>
-            <Text>• CSV 파일로 대량 업로드가 가능합니다. (형식: 간호사명, 날짜, 근무타입)</Text>
+            <Text>
+              • 월별로 데이터를 관리하여 정확한 스케줄링을 지원합니다.
+            </Text>
+            <Text>
+              • CSV 파일로 대량 업로드가 가능합니다. (형식: 간호사명, 날짜,
+              근무타입)
+            </Text>
           </VStack>
         </Box>
 
         {/* 스케줄에서 가져오기 모달 */}
-        <DialogRoot open={isImportOpen} onOpenChange={(e) => e.open ? onImportOpen() : onImportClose()} size="lg">
+        <DialogRoot
+          open={isImportOpen}
+          onOpenChange={(e) => (e.open ? onImportOpen() : onImportClose())}
+          size="lg"
+        >
           <DialogContent>
             <DialogHeader>
               <DialogTitle>스케줄에서 가져오기</DialogTitle>
@@ -380,13 +469,15 @@ function PreviousShiftsPage() {
             </DialogHeader>
             <DialogBody>
               <VStack gap={4} align="stretch">
-                <Text>기존 스케줄을 선택하여 이전 근무 기록으로 가져옵니다.</Text>
+                <Text>
+                  기존 스케줄을 선택하여 이전 근무 기록으로 가져옵니다.
+                </Text>
 
                 {schedulesData?.data.length ? (
                   <VStack gap={2} align="stretch" maxH="400px" overflowY="auto">
                     {schedulesData.data
-                      .filter(schedule => schedule.status === 'published')
-                      .map(schedule => (
+                      .filter((schedule) => schedule.status === "published")
+                      .map((schedule) => (
                         <Flex
                           key={schedule.id}
                           justify="space-between"
@@ -395,7 +486,7 @@ function PreviousShiftsPage() {
                           border="1px solid"
                           borderColor="gray.200"
                           borderRadius="md"
-                          _hover={{ bg: 'gray.50' }}
+                          _hover={{ bg: "gray.50" }}
                         >
                           <VStack align="start" gap={0}>
                             <Text fontWeight="medium">
@@ -403,13 +494,16 @@ function PreviousShiftsPage() {
                             </Text>
                             <Text fontSize="sm" color="gray.600">
                               휴무일: {schedule.holidays}일
-                              {schedule.holidays_over && ` (+${schedule.holidays_over}일)`}
+                              {schedule.holidays_over &&
+                                ` (+${schedule.holidays_over}일)`}
                             </Text>
                           </VStack>
                           <Button
                             size="sm"
                             colorScheme="blue"
-                            onClick={() => handleImportFromSchedule(schedule.id)}
+                            onClick={() =>
+                              handleImportFromSchedule(schedule.id)
+                            }
                             disabled={importMutation.isPending}
                           >
                             가져오기
@@ -425,9 +519,7 @@ function PreviousShiftsPage() {
               </VStack>
             </DialogBody>
             <DialogFooter>
-              <Button onClick={onImportClose}>
-                닫기
-              </Button>
+              <Button onClick={onImportClose}>닫기</Button>
             </DialogFooter>
           </DialogContent>
         </DialogRoot>
