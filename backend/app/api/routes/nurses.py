@@ -127,7 +127,7 @@ def import_nurses(
     if not file.filename.endswith('.csv'):
         raise HTTPException(status_code=400, detail="File must be CSV format")
 
-    contents = file.read()
+    contents = file.file.read()
     csv_text = contents.decode('utf-8')
     csv_reader = csv.DictReader(io.StringIO(csv_text))
 
